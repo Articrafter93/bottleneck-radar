@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+/* =============================================================
+   Bottleneck Radar — Design tokens (contract §2.3)
+   Editorial, near-monochrome. Anti-hype. Paper-like.
+   ============================================================= */
+
+:root {
+  /* Palette */
+  --color-bg: #fafaf7;          /* warm off-white, paper-like */
+  --color-text: #111111;        /* near-black — avoids default look */
+  --color-accent: #a86a2c;      /* muted ochre — "do not automate" warning only */
+  --color-rule: #d6d2c7;        /* borders and horizontal rules */
+  --color-muted: #6b6760;       /* secondary text, metadata, run ID line */
+
+  /* Typography */
+  --font-serif: "Source Serif 4", "EB Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  /* Spacing scale base */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 2rem;
+  --spacing-xl: 4rem;
+}
+
+@theme {
+  --color-bg: #fafaf7;
+  --color-text: #111111;
+  --color-accent: #a86a2c;
+  --color-rule: #d6d2c7;
+  --color-muted: #6b6760;
+  --font-family-serif: "Source Serif 4", "EB Garamond", Georgia, serif;
+  --font-family-sans: "Inter", system-ui, sans-serif;
+}
+
+/* Base resets */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  margin: 0;
+  padding: 0;
+  /* Reduce motion baseline */
+  scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+/* Focus indicators — thick, visible, not browser-default faint */
+:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* Horizontal rules */
+hr {
+  border: none;
+  border-top: 1px solid var(--color-rule);
+  margin: var(--spacing-lg) 0;
+}

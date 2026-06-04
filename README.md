@@ -31,7 +31,7 @@ Full justification per layer in [`PLAN.md`](./PLAN.md) (Full-Stack Production Ma
 
 - **Production:** —
 - **Preview:** —
-- **Repository:** —
+- **Repository:** https://github.com/Articrafter93/bottleneck-radar (private)
 
 ## Key documentation
 
