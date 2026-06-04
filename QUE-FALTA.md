@@ -19,7 +19,13 @@
 
 | # | Description | Type | Priority |
 |---|---|---|---|
-| 1 | **GATE BLOQUEADO — postcss <8.5.10 in next/node_modules/postcss** (GHSA-qx2v-qp2m-jg93, moderate). Entire Next.js stable line is affected (9.3.4-canary → 16.3.0-canary.5). No safe patch. Blocks GATE 8 + deploy. Development (B5–B8) unblocked. Remediation: upgrade when next >16.3.0-canary.5 reaches stable. | dependency | High (blocks deploy, not dev) |
+| — | — | — | — |
+
+### Resolved blockers
+
+| # | Description | Resolution |
+|---|---|---|
+| 1 | postcss <8.5.10 in next/node_modules/postcss (GHSA-qx2v-qp2m-jg93) | Added `"overrides": { "postcss": "^8.5.10" }` to package.json. All three transitive copies (next, vite, @tailwindcss/postcss) now resolve to postcss@8.5.15. `npm audit` reports 0 vulnerabilities. Tests + typecheck still pass. (2026-06-03) |
 
 ## Pending tasks
 
