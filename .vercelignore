@@ -5,12 +5,20 @@
 
 # Local dependencies and build/cache output
 node_modules/
+.next/
 .next/cache/
 coverage/
 playwright-report/
 test-results/
 tmp/
 *.log
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Test suites are not deployment input
+tests/
+*.test.ts
+*.spec.ts
 
 # Internal delivery evidence and operator notes
 AGENTS.md
