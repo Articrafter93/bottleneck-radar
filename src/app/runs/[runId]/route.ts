@@ -1,8 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { getRun } from "@/lib/db";
+
+export const runtime = "nodejs";
 
 // Admin audit route — gated by ADMIN_SECRET env var
 // Contract §1.2.5: every run must be inspectable without digging in code
+
+// Constant-time bearer comparison. Hashing both sides to a fixed-length digest
+// means timingSafeEqual never sees a length mismatch (which would throw and also
+// leak the secret length), so the comparison reveals neither length nor content
+// through timing.
+function tokenMatches(provided: string | null, expected: string): boolean {
+  if (!provided) return false;
+  const a = createHash("sha256").update(provided).digest();
+  const b = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(a, b);
+}
 
 export async function GET(
   req: NextRequest,
@@ -18,7 +32,7 @@ export async function GET(
 
   const authHeader = req.headers.get("authorization");
   const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  if (token !== adminSecret) {
+  if (!tokenMatches(token, adminSecret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
