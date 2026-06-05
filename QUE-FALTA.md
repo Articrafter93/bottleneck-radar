@@ -6,7 +6,7 @@
 
 ## Current state
 
-- **Playbook phase:** `B9 approved — partial seal emitted; B10 pending GitHub sync + deploy/final-close path`
+- **Playbook phase:** `B10 in progress — GitHub synced, Vercel deployment READY, final seal blocked by Vercel env drift`
 - **Asset classification:** `04-Aplicaciones-web-empresariales` — state `final`, confidence `alta` (see `CLASIFICACION-ACTIVO.md`)
 - **Client type:** `fictitious`
 - **Fictitious project type:** `functional`
@@ -15,13 +15,15 @@
 - **AI provider:** **Groq** (`openai/gpt-oss-20b`, free tier, OpenAI-compatible, strict structured output via constrained decoding). Replaced OpenRouter, whose `:free` routes do not support `structured_outputs` (confirmed against the live catalog; 0/11 runs ever completed). Change note: `comunicacion-cliente/2026-06-05-02-cambio-proveedor-ia-groq.md`.
 - **Validation status (Claude Code env, 2026-06-05):** `npm run check` ✅, `npm run test` ✅ 17/17, `npm run build` ✅, `npm run test:e2e` ✅ **9/9 with real external services** (Groq + Supabase + Upstash + Turnstile). B7/B8 functionally validated end-to-end.
 - **Runtime bugs fixed this session (root-caused from Supabase audit rows, not blind):** (1) Groq 400 `json_validate_failed` — gpt-oss is a reasoning model, 1200 token ceiling truncated JSON; fixed with `reasoning_effort: low` + `max_tokens: 2000`. (2) PDF font 404 — versioned gstatic URL rotated and died; fixed by bundling Source Serif 4 (OFL) locally in `public/fonts/` + `outputFileTracingIncludes`. (3) Groq 429 TPM — inflated ceiling reserved ~7250 of 8000 free-tier TPM; fixed with lower ceiling + `Retry-After`-honoring retry. (4) UI button disabled in headless — real Turnstile site key needs interactive solve; fixed with Cloudflare's documented test keys in the e2e webServer only.
-- **Next action:** GitHub synchronization of the approved local state, then the allowed post-partial path (`vrc` / deploy-final-close workflow when explicitly invoked).
+- **Next action:** Add `GROQ_API_KEY` and `GROQ_MODEL` to the Vercel project for both Production and Preview, redeploy `main`, then rerun `vrc` verification.
 
 ---
 
 ## Active blockers
 
-None at the partial-seal stage. Remaining work is downstream of the seal path (`gh` sync / `vrc`), not a blocker to the validity of `SELLO DE APROBACION PARCIAL.md`.
+| # | Description | Type | Priority |
+|---|---|---|---|
+| 1 | Vercel project `bottleneck-radar` is still configured with legacy `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` variables and does not expose required `GROQ_API_KEY` / `GROQ_MODEL` names. The canonical URL is HTTP 200 and the deployment is READY, but `/api/submit` cannot be considered production-healthy because `src/lib/ai.ts` throws when `GROQ_API_KEY` is absent. | Vercel environment drift | P0 |
 
 ### Resolved blockers
 
@@ -45,7 +47,7 @@ None at the partial-seal stage. Remaining work is downstream of the seal path (`
 - [x] B7 persistence + integrations (Supabase, Upstash, Turnstile; Resend deferred) — validated end-to-end with real services; 9/9 e2e green
 - [x] B8 AI + PDF + audit pipeline — Groq strict structured output, prompt, React-PDF (local fonts), audit row, confidence guard, rate-limit retry; all contract tests pass
 - [x] B9 QA + hardening — `vuln` PASS, `revision-final` approved, Cliente Exigente Mode B `EXITO TOTAL`, partial seal emitted
-- [ ] B10 deploy + cierre
+- [ ] B10 deploy + cierre — blocked until Vercel Groq env vars are configured and redeployed
 
 ## Session history
 
@@ -66,3 +68,4 @@ None at the partial-seal stage. Remaining work is downstream of the seal path (`
 | 2026-06-05 | (Claude Code session — continued from Codex context) AI provider regularized to **Groq** (`openai/gpt-oss-20b`, free tier). Rewrote `src/lib/ai.ts` (single fetch to Groq OpenAI-compatible endpoint, constrained decoding strict mode, `clampLeverageMapLengths()` before Zod). Updated `src/lib/cost.ts` (Groq pricing, removed `resolveRunCost`). Bumped PROMPT_VERSION to v2 in `src/lib/prompt.ts`. Updated `playwright.config.ts` env var names. Rewrote `tests/unit/ai.test.ts` (5 tests, Groq assertions) and `tests/unit/cost.test.ts` (6 tests). Updated `README.md`, `PLAN.md`, `00-ARQUITECTURA-PROYECTO.md`, `CLASIFICACION-ACTIVO.md` to reflect Groq. Created change note `comunicacion-cliente/2026-06-05-02-cambio-proveedor-ia-groq.md`; marked 01 as SUPERSEDED. Local triad: `npm run check` ✅, `npm run test` 17/17 ✅, `npm run build` ✅. | `npm run test:e2e` blocked pending developer injection of `GROQ_API_KEY` and other service credentials into `.env.local` outside chat (Zero-Knowledge). `.env.example` var rename also needed manually. Next: inject secrets → `npm run test:e2e` → `vuln` → `revision-final` + Cliente Exigente Mode B → partial seal. |
 | 2026-06-05 | Developer injected all 10 env vars into `.env.local` (Zero-Knowledge; Groq key verified live via `/models` 200). Ran `npm run test:e2e` and root-caused/fixed 4 runtime bugs from Supabase audit rows: (1) Groq 400 `json_validate_failed` → `reasoning_effort: low` + `max_tokens` 2000; (2) PDF font 404 (dead gstatic `v8` URL) → bundled Source Serif 4 OFL TTFs in `public/fonts/` + `next.config.ts` `outputFileTracingIncludes`; (3) Groq 429 TPM → lower ceiling + `Retry-After` retry in `ai.ts`; (4) headless Turnstile button disabled → Cloudflare test keys in `playwright.config.ts` webServer env. Final: `check` ✅, `test` 17/17 ✅, `build` ✅, `test:e2e` **9/9** ✅ with real services. B7/B8 functionally validated. | Run `vuln` then `revision-final` (+ Cliente Exigente Mode B) to emit the partial seal. `.env.example` var rename still pending (manual). |
 | 2026-06-05 | GATE 9 closure completed from local repo evidence. Confirmed visual gates (`DIRECCION-VISUAL.md` = SI, `INSPECCION-VISUAL.md` = SI), versioning doctrine (`origin` points to the project’s private GitHub repo), local validation evidence (`check`/`test`/`build`/`test:e2e` all green in the latest save state), and DevSecOps audit PASS (`reports/devsecops-audit-2026-06-05.md`). Issued `docs/GATE9_Revision_Reporte.md`, Cliente Exigente Mode B approval `comunicacion-cliente/2026-06-05-03-revision-cliente-exigente.md`, and `SELLO DE APROBACION PARCIAL.md`. | Next allowed step is GitHub synchronization of this approved local state, then `vrc` / final-close path if explicitly invoked. |
+| 2026-06-05 | Continued `busca-el-sello-final`. Synced approved partial-seal evidence and deployment hygiene to GitHub via protected PRs #1 and #2; local `main` equals `origin/main` at `3fd9cd0488754c1edffa497870e98d492dabfc12`. Vercel auto-deployed that commit and `vercel inspect https://bottleneck-radar-one.vercel.app` reports `Ready`; Node fetch confirmed canonical URL HTTP 200 with expected title/headline and no Vercel error markers. | `SELLO DE APROBACION FINAL.md` not emitted: Vercel env presence check shows legacy `OPENROUTER_*` names but no required `GROQ_API_KEY` / `GROQ_MODEL`. Add those variables to Production and Preview, redeploy `main`, then rerun `vrc`. |
