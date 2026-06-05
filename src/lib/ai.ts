@@ -12,7 +12,7 @@ import { getSystemPrompt, PROMPT_VERSION } from "./prompt";
 // guarantees the JSON *shape*, so the failure surface reduces to string-length
 // budgets, which we clamp defensively before the Zod contract validates.
 const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
-const MODEL = process.env.GROQ_MODEL ?? "openai/gpt-oss-20b";
+const MODEL = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-20b";
 // gpt-oss models are reasoning models: they spend completion-token budget on an
 // internal reasoning pass before emitting JSON. A ceiling too low truncates the
 // document mid-generation and Groq returns 400 `json_validate_failed`. With
@@ -53,7 +53,7 @@ interface GroqChatResponse {
 }
 
 export async function generateLeverageMap(input: FormInput): Promise<AIResult> {
-  const apiKey = process.env.GROQ_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!apiKey) {
     throw new Error("GROQ_API_KEY is not configured");
   }
