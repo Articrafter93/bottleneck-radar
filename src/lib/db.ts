@@ -1,12 +1,23 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { LeverageMap } from "./schema";
 
-// Server-only client — service role key MUST NOT reach the browser
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  { auth: { persistSession: false } }
-);
+let supabase: SupabaseClient | null = null;
+
+function getSupabase(): SupabaseClient {
+  if (supabase) return supabase;
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceRoleKey) {
+    throw new Error("Supabase server credentials are not configured");
+  }
+
+  // Server-only client — service role key MUST NOT reach the browser.
+  supabase = createClient(url, serviceRoleKey, {
+    auth: { persistSession: false },
+  });
+  return supabase;
+}
 
 export type RunStatus = "pending" | "processing" | "completed" | "failed";
 
@@ -30,7 +41,7 @@ export interface RunRecord {
 export async function insertRun(
   input: Record<string, unknown>
 ): Promise<string> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from("runs")
     .insert({ input_jsonb: input, status: "pending" })
     .select("id")
@@ -44,12 +55,12 @@ export async function updateRun(
   id: string,
   fields: Partial<Omit<RunRecord, "id" | "created_at">>
 ): Promise<void> {
-  const { error } = await supabase.from("runs").update(fields).eq("id", id);
+  const { error } = await getSupabase().from("runs").update(fields).eq("id", id);
   if (error) throw new Error(`Failed to update run ${id}: ${error.message}`);
 }
 
 export async function getRun(id: string): Promise<RunRecord | null> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from("runs")
     .select("*")
     .eq("id", id)
@@ -66,7 +77,7 @@ export async function uploadPdf(
   const bucket = process.env.SUPABASE_PDF_BUCKET ?? "leverage-maps";
   const key = `${runId}.pdf`;
 
-  const { error } = await supabase.storage
+  const { error } = await getSupabase().storage
     .from(bucket)
     .upload(key, pdfBuffer, {
       contentType: "application/pdf",
@@ -82,7 +93,7 @@ export async function getSignedPdfUrl(
   expiresInSeconds = 3600
 ): Promise<string> {
   const bucket = process.env.SUPABASE_PDF_BUCKET ?? "leverage-maps";
-  const { data, error } = await supabase.storage
+  const { data, error } = await getSupabase().storage
     .from(bucket)
     .createSignedUrl(storageKey, expiresInSeconds);
 

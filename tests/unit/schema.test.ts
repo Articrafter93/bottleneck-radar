@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { FormInputSchema, LeverageMapSchema } from "@/lib/schema";
+import {
+  FormInputSchema,
+  LeverageMapSchema,
+  applyConfidenceGuard,
+} from "@/lib/schema";
 
 describe("FormInputSchema", () => {
   it("accepts valid input", () => {
@@ -52,5 +56,75 @@ describe("LeverageMapSchema", () => {
       },
     });
     expect(result.success).toBe(true);
+  });
+});
+
+describe("applyConfidenceGuard", () => {
+  it("marks mixed low-confidence output as low signal", () => {
+    const guarded = applyConfidenceGuard({
+      lowSignalInput: false,
+      topThree: [
+        {
+          title: "Invoice reconciliation",
+          rationale: "Manual checks are taking too long.",
+          timeSavedEstimate: "4 hours per week",
+          stickinessRationale: "Clear owner and source system.",
+          confidence: "high",
+        },
+        {
+          title: "Sales handoff",
+          rationale: "Routing is informal.",
+          timeSavedEstimate: "2 hours per week",
+          stickinessRationale: "HubSpot already exists.",
+          confidence: "medium",
+        },
+        {
+          title: "Customer support automation",
+          rationale: "There is not enough support context.",
+          timeSavedEstimate: "Unknown",
+          stickinessRationale: "No knowledge base mentioned.",
+          confidence: "low",
+        },
+      ],
+      doNotAutomateYet: {
+        item: "Customer support",
+        reason: "There is not enough evidence of repeatable support patterns.",
+      },
+      fourteenDayPilot: {
+        suggestion: "Track the invoice reconciliation path for two cycles.",
+        howToKnowItWorked: "One owner can explain every exception.",
+        reversalPath: "Return to the old checklist.",
+      },
+    });
+
+    expect(guarded.lowSignalInput).toBe(true);
+    expect(guarded.topThree).toHaveLength(2);
+    expect(guarded.lowSignalMessage).toMatch(/enough signal/i);
+  });
+
+  it("keeps all confident output unchanged", () => {
+    const map = {
+      lowSignalInput: false,
+      topThree: [
+        {
+          title: "Invoice reconciliation",
+          rationale: "Manual checks are taking too long.",
+          timeSavedEstimate: "4 hours per week",
+          stickinessRationale: "Clear owner and source system.",
+          confidence: "high" as const,
+        },
+      ],
+      doNotAutomateYet: {
+        item: "Hiring decisions",
+        reason: "The input did not mention a repeatable hiring workflow.",
+      },
+      fourteenDayPilot: {
+        suggestion: "Test a small reconciliation checklist.",
+        howToKnowItWorked: "Month-end closes one day sooner.",
+        reversalPath: "Keep the existing manual review.",
+      },
+    };
+
+    expect(applyConfidenceGuard(map)).toBe(map);
   });
 });

@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // React-PDF uses Node APIs — keep the submit route on Node runtime, not Edge
-  experimental: {},
+  serverExternalPackages: [
+    // React-PDF uses Node.js canvas/fontkit natives — must not be bundled
+    "@react-pdf/renderer",
+    "canvas",
+  ],
 };
 
 export default nextConfig;

@@ -89,3 +89,152 @@ hr {
   border-top: 1px solid var(--color-rule);
   margin: var(--spacing-lg) 0;
 }
+
+.page-shell {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4rem) 1.25rem 4rem;
+}
+
+.intro-band {
+  display: grid;
+  gap: 0.75rem;
+  padding-bottom: clamp(1.5rem, 5vw, 3rem);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.intro-band h1 {
+  max-width: 760px;
+  margin: 0;
+  font-size: clamp(2.35rem, 7vw, 5.75rem);
+  line-height: 0.98;
+  letter-spacing: 0;
+}
+
+.intro-copy {
+  max-width: 620px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 1.05rem;
+}
+
+.section-kicker {
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.form-shell {
+  display: grid;
+  gap: 1.25rem;
+  padding-top: clamp(1.75rem, 5vw, 3rem);
+}
+
+.form-shell h2 {
+  max-width: 620px;
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.field-label {
+  display: grid;
+  gap: 0.45rem;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
+.field-label:nth-child(n + 2) {
+  grid-column: span 2;
+}
+
+.text-input,
+.text-area {
+  width: 100%;
+  border: 1px solid var(--color-rule);
+  border-radius: 3px;
+  background: #fffefa;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.45;
+  padding: 0.85rem 0.9rem;
+}
+
+.text-area {
+  min-height: 7.75rem;
+  resize: vertical;
+}
+
+.text-input::placeholder,
+.text-area::placeholder {
+  color: #8a857b;
+}
+
+.privacy-note,
+.dev-note,
+.form-error {
+  max-width: 680px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.dev-note {
+  font-style: italic;
+}
+
+.form-error {
+  color: #7b2f1c;
+  font-weight: 600;
+}
+
+.turnstile-box {
+  min-height: 65px;
+}
+
+.primary-button {
+  width: fit-content;
+  min-width: 210px;
+  border: 1px solid var(--color-text);
+  border-radius: 3px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 0.9rem 1.2rem;
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (max-width: 720px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field-label:nth-child(n + 2) {
+    grid-column: auto;
+  }
+
+  .primary-button {
+    width: 100%;
+  }
+}

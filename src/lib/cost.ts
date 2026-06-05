@@ -1,6 +1,8 @@
-// Per-run cost computation
-// Pricing constants — review when upgrading models (contract R5)
-// Source: https://www.anthropic.com/pricing (as of 2026-06-03)
+// Per-run cost computation.
+// The active provider (Groq, gpt-oss free tier) reports usage tokens but bills
+// at zero on the free tier. We still compute a token-based estimate so the audit
+// row carries a defensible cost figure and the per-run ceiling stays meaningful
+// if the deployment ever moves to a paid route.
 
 interface ModelPricing {
   inputPerMToken: number;   // USD per million input tokens
@@ -9,27 +11,23 @@ interface ModelPricing {
 }
 
 const PRICING: Record<string, ModelPricing> = {
-  "claude-sonnet-4-6": {
-    inputPerMToken: 3.0,
-    outputPerMToken: 15.0,
-    cacheReadPerMToken: 0.3,
+  // Groq free-tier gpt-oss routes — zero billed cost.
+  "openai/gpt-oss-20b": {
+    inputPerMToken: 0,
+    outputPerMToken: 0,
+    cacheReadPerMToken: 0,
   },
-  "claude-opus-4-7": {
-    inputPerMToken: 15.0,
-    outputPerMToken: 75.0,
-    cacheReadPerMToken: 1.5,
-  },
-  "claude-opus-4-8": {
-    inputPerMToken: 15.0,
-    outputPerMToken: 75.0,
-    cacheReadPerMToken: 1.5,
+  "openai/gpt-oss-120b": {
+    inputPerMToken: 0,
+    outputPerMToken: 0,
+    cacheReadPerMToken: 0,
   },
 };
 
 const FALLBACK_PRICING: ModelPricing = {
-  inputPerMToken: 15.0,
-  outputPerMToken: 75.0,
-  cacheReadPerMToken: 1.5,
+  inputPerMToken: 1.0,
+  outputPerMToken: 3.0,
+  cacheReadPerMToken: 1.0,
 };
 
 export function computeRunCost(

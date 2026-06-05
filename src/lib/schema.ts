@@ -54,3 +54,26 @@ export const LeverageMapSchema = z.object({
 });
 
 export type LeverageMap = z.infer<typeof LeverageMapSchema>;
+
+export function applyConfidenceGuard(map: LeverageMap): LeverageMap {
+  const confidentItems = map.topThree.filter(
+    (item) => item.confidence !== "low"
+  );
+
+  if (!map.lowSignalInput && confidentItems.length === map.topThree.length) {
+    return map;
+  }
+
+  const guardedItems = map.lowSignalInput
+    ? confidentItems.slice(0, 1)
+    : confidentItems;
+
+  return {
+    ...map,
+    lowSignalInput: true,
+    lowSignalMessage:
+      map.lowSignalMessage ??
+      "The input did not contain enough signal to recommend three high-confidence leverage points.",
+    topThree: guardedItems,
+  };
+}
