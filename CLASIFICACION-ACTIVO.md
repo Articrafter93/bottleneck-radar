@@ -73,7 +73,7 @@ Surfaces declared from explicit brief constraints:
 - `observability` — "every run leaves evidence of what it decided and why".
 - `cost_sensitive` — AI tokens per run; brief frames the tool as an inexpensive alternative to four/six-figure consulting, so per-run cost must stay bounded.
 
-Confidence is now `alta` (upgraded from `baja` at GATE 3): the approved `PLAN.md` locks the architectural shape, the stack (Next.js 15 + Anthropic SDK + Supabase + Resend + Upstash + Turnstile + React-PDF on Vercel), the hosting target, and the exact AI orchestration. The `rate_limiting` surface was added to the metadata at GATE 3 because the plan formally adopts Upstash + Turnstile as defense layers on the public AI-backed endpoint.
+Confidence is now `alta` (upgraded from `baja` at GATE 3): the approved and regularized `PLAN.md` locks the architectural shape, the stack (Next.js + Groq hosted model + Supabase + Upstash + Turnstile + React-PDF on Vercel), the hosting target, and the exact AI orchestration. The `rate_limiting` surface was added to the metadata at GATE 3 because the plan formally adopts Upstash + Turnstile as defense layers on the public AI-backed endpoint.
 
 ---
 

@@ -49,6 +49,7 @@ The output should read like advice from someone who has been burned before, not 
 - End-to-end without manual handoffs: form → processing → PDF → delivery
 - Output is one PDF page. One. Not a multi-page deck disguised as a one-pager
 - Composed tools first — third-party MCP before custom MCP, skill before bespoke code
+- AI analysis runs on a hosted open-source model through a cloud API so external reviewers can test the deployed product without depending on a local machine being online
 - Every run leaves evidence of what it decided and why (auditable)
 - If an output is wrong, the path to see why and fix it has to be obvious, not buried in code
 

@@ -1,6 +1,6 @@
 # Bottleneck Radar
 
-> **Current status:** `EN CONSTRUCCION` | **Phase:** GATE 3 closed → Repository gate (`/ghnew`) → B5 scaffold
+> **Current status:** `EN CONSTRUCCION` | **Phase:** B6 complete → B7/B8 runtime validation (AI provider regularized to Groq)
 
 ## Executive description
 
@@ -23,7 +23,7 @@ A small web tool that gives a small-business owner a one-page PDF "Leverage Map"
 
 ## Technology stack
 
-Next.js 15 App Router · Tailwind 4 · TypeScript · `@anthropic-ai/sdk` (Sonnet 4.6 default, Opus escalation) · `@react-pdf/renderer` · Supabase Postgres + Storage · Resend · Upstash Redis · Cloudflare Turnstile · Zod. Deployed on Vercel. Repository on GitHub (private) once `/ghnew` runs.
+Next.js 16 App Router · Tailwind 4 · TypeScript · Groq API (`openai/gpt-oss-20b`, strict JSON-Schema structured output, free tier) · `@react-pdf/renderer` · Supabase Postgres + Storage · Resend (deferred) · Upstash Redis · Cloudflare Turnstile · Zod. Deployed on Vercel. Repository on GitHub (private).
 
 Full justification per layer in [`PLAN.md`](./PLAN.md) (Full-Stack Production Matrix).
 
@@ -31,7 +31,7 @@ Full justification per layer in [`PLAN.md`](./PLAN.md) (Full-Stack Production Ma
 
 - **Production:** —
 - **Preview:** —
-- **Repository:** —
+- **Repository:** https://github.com/Articrafter93/bottleneck-radar (private)
 
 ## Key documentation
 
