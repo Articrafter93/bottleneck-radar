@@ -1,0 +1,36 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Local dependencies and build/cache output
+node_modules/
+.next/cache/
+coverage/
+playwright-report/
+test-results/
+tmp/
+*.log
+
+# Internal delivery evidence and operator notes
+AGENTS.md
+PLAN.md
+QUE-FALTA.md
+CLASIFICACION-ACTIVO.md
+DIRECCION-VISUAL.md
+INSPECCION-VISUAL.md
+SELLO DE APROBACION PARCIAL.md
+SELLO DE APROBACION FINAL.md
+00-ARQUITECTURA-PROYECTO.md
+MCP-SETUP-NOTAS.md
+comunicacion-cliente/
+docs/
+reports/
+
+# Tooling metadata
+.git/
+.github/
+.codex/
+.agents/
+.vscode/
+.idea/

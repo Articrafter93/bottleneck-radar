@@ -6,7 +6,7 @@
 
 ## Current state
 
-- **Playbook phase:** `B6 complete → B7/B8 runtime validation; AI provider regularized OpenRouter → Groq; local triad green; e2e pending secret injection`
+- **Playbook phase:** `B9 approved — partial seal emitted; B10 pending GitHub sync + deploy/final-close path`
 - **Asset classification:** `04-Aplicaciones-web-empresariales` — state `final`, confidence `alta` (see `CLASIFICACION-ACTIVO.md`)
 - **Client type:** `fictitious`
 - **Fictitious project type:** `functional`
@@ -15,15 +15,13 @@
 - **AI provider:** **Groq** (`openai/gpt-oss-20b`, free tier, OpenAI-compatible, strict structured output via constrained decoding). Replaced OpenRouter, whose `:free` routes do not support `structured_outputs` (confirmed against the live catalog; 0/11 runs ever completed). Change note: `comunicacion-cliente/2026-06-05-02-cambio-proveedor-ia-groq.md`.
 - **Validation status (Claude Code env, 2026-06-05):** `npm run check` ✅, `npm run test` ✅ 17/17, `npm run build` ✅, `npm run test:e2e` ✅ **9/9 with real external services** (Groq + Supabase + Upstash + Turnstile). B7/B8 functionally validated end-to-end.
 - **Runtime bugs fixed this session (root-caused from Supabase audit rows, not blind):** (1) Groq 400 `json_validate_failed` — gpt-oss is a reasoning model, 1200 token ceiling truncated JSON; fixed with `reasoning_effort: low` + `max_tokens: 2000`. (2) PDF font 404 — versioned gstatic URL rotated and died; fixed by bundling Source Serif 4 (OFL) locally in `public/fonts/` + `outputFileTracingIncludes`. (3) Groq 429 TPM — inflated ceiling reserved ~7250 of 8000 free-tier TPM; fixed with lower ceiling + `Retry-After`-honoring retry. (4) UI button disabled in headless — real Turnstile site key needs interactive solve; fixed with Cloudflare's documented test keys in the e2e webServer only.
-- **Next action:** Run `vuln`, then `revision-final` (invokes `cliente-exigente` Mode B → EXITO TOTAL) to emit `SELLO DE APROBACION PARCIAL.md`. `DIRECCION-VISUAL.md` (SI) and `INSPECCION-VISUAL.md` (SI) already exist. Pending non-blocker: rename `OPENROUTER_API_KEY`/`OPENROUTER_MODEL` → `GROQ_API_KEY`/`GROQ_MODEL` in `.env.example` (agent blocked from editing `.env*`; developer to do manually).
+- **Next action:** GitHub synchronization of the approved local state, then the allowed post-partial path (`vrc` / deploy-final-close workflow when explicitly invoked).
 
 ---
 
 ## Active blockers
 
-| # | Description | Type | Priority |
-|---|---|---|---|
-| 1 | `.env.example` still contains `OPENROUTER_API_KEY`/`OPENROUTER_MODEL` from prior baseline. Agent cannot edit `.env*` files (security deny rule). Developer must rename these two vars to `GROQ_API_KEY`/`GROQ_MODEL` manually. | Documentation drift | P2 |
+None at the partial-seal stage. Remaining work is downstream of the seal path (`gh` sync / `vrc`), not a blocker to the validity of `SELLO DE APROBACION PARCIAL.md`.
 
 ### Resolved blockers
 
@@ -31,6 +29,7 @@
 |---|---|---|
 | 1 | postcss <8.5.10 in next/node_modules/postcss (GHSA-qx2v-qp2m-jg93) | Added `"overrides": { "postcss": "^8.5.10" }` to package.json. All three transitive copies (next, vite, @tailwindcss/postcss) now resolve to postcss@8.5.15. `npm audit` reports 0 vulnerabilities. Tests + typecheck still pass. (2026-06-03) |
 | 2 | OpenRouter `:free` routes do not support `structured_outputs` — 0/11 runs ever completed (confirmed against live catalog; multiple models tried: qwen nitro 402, NVIDIA free 404, openrouter/free invalid shape). | Switched AI provider to Groq (free tier, OpenAI-compatible, constrained decoding). All 17 unit tests pass. `npm run build` green. Change note: `comunicacion-cliente/2026-06-05-02-cambio-proveedor-ia-groq.md`. (2026-06-05) |
+| 3 | `.env.example` still referenced legacy Anthropic/OpenRouter variable names. | Renamed to `GROQ_API_KEY` and `GROQ_MODEL`; blocker cleared. (2026-06-05) |
 
 ## Pending tasks
 
@@ -45,7 +44,7 @@
 - [x] B6 pages and components — homepage form, submit state, result page, and audit route wired; local UI sanity passed
 - [x] B7 persistence + integrations (Supabase, Upstash, Turnstile; Resend deferred) — validated end-to-end with real services; 9/9 e2e green
 - [x] B8 AI + PDF + audit pipeline — Groq strict structured output, prompt, React-PDF (local fonts), audit row, confidence guard, rate-limit retry; all contract tests pass
-- [ ] B9 QA + hardening — in progress: `vuln` next, then `revision-final` + Cliente Exigente Mode B
+- [x] B9 QA + hardening — `vuln` PASS, `revision-final` approved, Cliente Exigente Mode B `EXITO TOTAL`, partial seal emitted
 - [ ] B10 deploy + cierre
 
 ## Session history
@@ -66,3 +65,4 @@
 | 2026-06-05 | Switched the configured default and local Playwright route to `nvidia/nemotron-3-super-120b-a12b:free` after OpenRouter's live catalog showed zero-cost `response_format` + `structured_outputs` support. Local Playwright now supplies a non-production admin token for dev-server e2e; production and deployed `BASE_URL` runs still require `ADMIN_SECRET`. Validation: `npm run check` passed. | `npm run test` and scoped `npm run test:e2e -- --grep "§6.T1"` could not run in the sandbox due `spawn EPERM`; escalation was rejected by the Codex platform usage limit, so runtime validation and partial-seal attempt remain pending. |
 | 2026-06-05 | (Claude Code session — continued from Codex context) AI provider regularized to **Groq** (`openai/gpt-oss-20b`, free tier). Rewrote `src/lib/ai.ts` (single fetch to Groq OpenAI-compatible endpoint, constrained decoding strict mode, `clampLeverageMapLengths()` before Zod). Updated `src/lib/cost.ts` (Groq pricing, removed `resolveRunCost`). Bumped PROMPT_VERSION to v2 in `src/lib/prompt.ts`. Updated `playwright.config.ts` env var names. Rewrote `tests/unit/ai.test.ts` (5 tests, Groq assertions) and `tests/unit/cost.test.ts` (6 tests). Updated `README.md`, `PLAN.md`, `00-ARQUITECTURA-PROYECTO.md`, `CLASIFICACION-ACTIVO.md` to reflect Groq. Created change note `comunicacion-cliente/2026-06-05-02-cambio-proveedor-ia-groq.md`; marked 01 as SUPERSEDED. Local triad: `npm run check` ✅, `npm run test` 17/17 ✅, `npm run build` ✅. | `npm run test:e2e` blocked pending developer injection of `GROQ_API_KEY` and other service credentials into `.env.local` outside chat (Zero-Knowledge). `.env.example` var rename also needed manually. Next: inject secrets → `npm run test:e2e` → `vuln` → `revision-final` + Cliente Exigente Mode B → partial seal. |
 | 2026-06-05 | Developer injected all 10 env vars into `.env.local` (Zero-Knowledge; Groq key verified live via `/models` 200). Ran `npm run test:e2e` and root-caused/fixed 4 runtime bugs from Supabase audit rows: (1) Groq 400 `json_validate_failed` → `reasoning_effort: low` + `max_tokens` 2000; (2) PDF font 404 (dead gstatic `v8` URL) → bundled Source Serif 4 OFL TTFs in `public/fonts/` + `next.config.ts` `outputFileTracingIncludes`; (3) Groq 429 TPM → lower ceiling + `Retry-After` retry in `ai.ts`; (4) headless Turnstile button disabled → Cloudflare test keys in `playwright.config.ts` webServer env. Final: `check` ✅, `test` 17/17 ✅, `build` ✅, `test:e2e` **9/9** ✅ with real services. B7/B8 functionally validated. | Run `vuln` then `revision-final` (+ Cliente Exigente Mode B) to emit the partial seal. `.env.example` var rename still pending (manual). |
+| 2026-06-05 | GATE 9 closure completed from local repo evidence. Confirmed visual gates (`DIRECCION-VISUAL.md` = SI, `INSPECCION-VISUAL.md` = SI), versioning doctrine (`origin` points to the project’s private GitHub repo), local validation evidence (`check`/`test`/`build`/`test:e2e` all green in the latest save state), and DevSecOps audit PASS (`reports/devsecops-audit-2026-06-05.md`). Issued `docs/GATE9_Revision_Reporte.md`, Cliente Exigente Mode B approval `comunicacion-cliente/2026-06-05-03-revision-cliente-exigente.md`, and `SELLO DE APROBACION PARCIAL.md`. | Next allowed step is GitHub synchronization of this approved local state, then `vrc` / final-close path if explicitly invoked. |

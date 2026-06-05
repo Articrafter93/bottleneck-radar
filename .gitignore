@@ -39,6 +39,10 @@ Thumbs.db
 *.log
 npm-debug.log*
 
+# Local runtime scratch and sensitive operator notes
+tmp/
+MCP-SETUP-NOTAS.md
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
