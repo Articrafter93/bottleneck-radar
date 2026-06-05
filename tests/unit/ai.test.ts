@@ -119,6 +119,23 @@ describe("generateLeverageMap", () => {
     await expect(generateLeverageMap(validInput)).rejects.toThrow(/failed: 400/);
   });
 
+  it("trims whitespace from the Groq API key before sending the authorization header", async () => {
+    process.env.GROQ_API_KEY = " test-key \n";
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      jsonResponse({
+        model: "openai/gpt-oss-20b",
+        choices: [{ message: { content: JSON.stringify(validMap) } }],
+        usage: { prompt_tokens: 10, completion_tokens: 10 },
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await generateLeverageMap(validInput);
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.headers.Authorization).toBe("Bearer test-key");
+  });
+
   it("throws when the API key is missing", async () => {
     delete process.env.GROQ_API_KEY;
     await expect(generateLeverageMap(validInput)).rejects.toThrow(/GROQ_API_KEY/);
