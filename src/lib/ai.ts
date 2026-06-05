@@ -13,8 +13,20 @@ import { getSystemPrompt, PROMPT_VERSION } from "./prompt";
 // budgets, which we clamp defensively before the Zod contract validates.
 const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 const MODEL = process.env.GROQ_MODEL ?? "openai/gpt-oss-20b";
-const MAX_COMPLETION_TOKENS = 1200;
+// gpt-oss models are reasoning models: they spend completion-token budget on an
+// internal reasoning pass before emitting JSON. A ceiling too low truncates the
+// document mid-generation and Groq returns 400 `json_validate_failed`. With
+// `reasoning_effort: low` the full leverage map lands in ~500-700 completion
+// tokens, so 2000 leaves a 3x margin. Going higher is counter-productive: Groq's
+// free tier meters tokens-per-minute against `prompt + max_tokens`, so an inflated
+// ceiling needlessly burns the TPM budget and triggers 429s on back-to-back runs.
+const MAX_COMPLETION_TOKENS = 2000;
 const TEMPERATURE = 0.2;
+const REASONING_EFFORT = "low";
+// Free-tier TPM windows refill every minute; honor Groq's Retry-After on 429 with
+// a small bounded number of attempts so a transient rate-limit does not fail a run.
+const MAX_RATE_LIMIT_RETRIES = 3;
+const DEFAULT_RETRY_DELAY_MS = 2000;
 
 export interface AIResult {
   leverageMap: LeverageMap;
@@ -46,34 +58,33 @@ export async function generateLeverageMap(input: FormInput): Promise<AIResult> {
     throw new Error("GROQ_API_KEY is not configured");
   }
 
-  const response = await fetch(GROQ_CHAT_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [
-        { role: "system", content: getSystemPrompt() },
-        { role: "user", content: buildUserMessage(input) },
-      ],
-      max_tokens: MAX_COMPLETION_TOKENS,
-      temperature: TEMPERATURE,
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "leverage_map",
-          strict: true,
-          schema: leverageMapJsonSchema,
-        },
+  const body = JSON.stringify({
+    model: MODEL,
+    messages: [
+      { role: "system", content: getSystemPrompt() },
+      { role: "user", content: buildUserMessage(input) },
+    ],
+    max_tokens: MAX_COMPLETION_TOKENS,
+    temperature: TEMPERATURE,
+    reasoning_effort: REASONING_EFFORT,
+    response_format: {
+      type: "json_schema",
+      json_schema: {
+        name: "leverage_map",
+        strict: true,
+        schema: leverageMapJsonSchema,
       },
-      stream: false,
-    }),
+    },
+    stream: false,
   });
 
+  const response = await postWithRateLimitRetry(apiKey, body);
+
   if (!response.ok) {
-    throw new Error(`Groq request failed: ${response.status}`);
+    const detail = await response.text().catch(() => "");
+    throw new Error(
+      `Groq request failed: ${response.status}${detail ? ` ${detail}` : ""}`
+    );
   }
 
   const payload = (await response.json()) as GroqChatResponse;
@@ -111,6 +122,42 @@ export async function generateLeverageMap(input: FormInput): Promise<AIResult> {
     tokensCacheRead: 0,
     costUsd,
   };
+}
+
+// POST the chat-completion request, retrying only on HTTP 429 (rate limit).
+// Groq returns a `retry-after` header (seconds); we honor it, falling back to a
+// fixed delay. Any other status passes straight through to the caller.
+async function postWithRateLimitRetry(
+  apiKey: string,
+  body: string
+): Promise<Response> {
+  let lastResponse: Response | null = null;
+
+  for (let attempt = 0; attempt <= MAX_RATE_LIMIT_RETRIES; attempt++) {
+    const response = await fetch(GROQ_CHAT_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body,
+    });
+
+    if (response.status !== 429 || attempt === MAX_RATE_LIMIT_RETRIES) {
+      return response;
+    }
+
+    lastResponse = response;
+    const retryAfter = Number(response.headers.get("retry-after"));
+    const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
+      ? Math.ceil(retryAfter * 1000)
+      : DEFAULT_RETRY_DELAY_MS * (attempt + 1);
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+
+  // Unreachable in practice (the loop returns on the final attempt), but keeps
+  // the type checker satisfied and fails closed if the loop ever exits.
+  return lastResponse as Response;
 }
 
 function buildUserMessage(input: FormInput): string {
