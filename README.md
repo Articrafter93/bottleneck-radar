@@ -1,6 +1,6 @@
 # Bottleneck Radar
 
-> **Current status:** `EN CONSTRUCCION` | **Phase:** B6 complete → B7/B8 runtime validation (AI provider regularized to Groq)
+> **Current status:** `FINAL` | **Phase:** B10 complete — final seal emitted
 
 ## Executive description
 
@@ -29,8 +29,8 @@ Full justification per layer in [`PLAN.md`](./PLAN.md) (Full-Stack Production Ma
 
 ## Project URLs
 
-- **Production:** —
-- **Preview:** —
+- **Production / canonical:** https://bottleneck-radar-one.vercel.app
+- **Verified deployment:** https://bottleneck-radar-q0fuufj4p-articrafter93s-projects.vercel.app
 - **Repository:** https://github.com/Articrafter93/bottleneck-radar (private)
 
 ## Key documentation
