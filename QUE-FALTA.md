@@ -6,7 +6,7 @@
 
 ## Current state
 
-- **Playbook phase:** `B10 in progress — GitHub synced, Vercel deployment READY, final seal blocked by Vercel env drift`
+- **Playbook phase:** `B10 complete — final seal emitted after verified public run on canonical Vercel URL`
 - **Asset classification:** `04-Aplicaciones-web-empresariales` — state `final`, confidence `alta` (see `CLASIFICACION-ACTIVO.md`)
 - **Client type:** `fictitious`
 - **Fictitious project type:** `functional`
@@ -15,15 +15,13 @@
 - **AI provider:** **Groq** (`openai/gpt-oss-20b`, free tier, OpenAI-compatible, strict structured output via constrained decoding). Replaced OpenRouter, whose `:free` routes do not support `structured_outputs` (confirmed against the live catalog; 0/11 runs ever completed). Change note: `comunicacion-cliente/2026-06-05-02-cambio-proveedor-ia-groq.md`.
 - **Validation status (Claude Code env, 2026-06-05):** `npm run check` ✅, `npm run test` ✅ 17/17, `npm run build` ✅, `npm run test:e2e` ✅ **9/9 with real external services** (Groq + Supabase + Upstash + Turnstile). B7/B8 functionally validated end-to-end.
 - **Runtime bugs fixed this session (root-caused from Supabase audit rows, not blind):** (1) Groq 400 `json_validate_failed` — gpt-oss is a reasoning model, 1200 token ceiling truncated JSON; fixed with `reasoning_effort: low` + `max_tokens: 2000`. (2) PDF font 404 — versioned gstatic URL rotated and died; fixed by bundling Source Serif 4 (OFL) locally in `public/fonts/` + `outputFileTracingIncludes`. (3) Groq 429 TPM — inflated ceiling reserved ~7250 of 8000 free-tier TPM; fixed with lower ceiling + `Retry-After`-honoring retry. (4) UI button disabled in headless — real Turnstile site key needs interactive solve; fixed with Cloudflare's documented test keys in the e2e webServer only.
-- **Next action:** Add `GROQ_API_KEY` and `GROQ_MODEL` to the Vercel project for both Production and Preview, redeploy `main`, then rerun `vrc` verification.
+- **Next action:** No immediate blocker. Project is in verified exhibition state; any future change must preserve the final-seal conditions.
 
 ---
 
 ## Active blockers
 
-| # | Description | Type | Priority |
-|---|---|---|---|
-| 1 | Vercel project `bottleneck-radar` is still configured with legacy `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` variables and does not expose required `GROQ_API_KEY` / `GROQ_MODEL` names. The canonical URL is HTTP 200 and the deployment is READY, but `/api/submit` cannot be considered production-healthy because `src/lib/ai.ts` throws when `GROQ_API_KEY` is absent. | Vercel environment drift | P0 |
+None. Final seal conditions are currently satisfied.
 
 ### Resolved blockers
 
@@ -47,7 +45,7 @@
 - [x] B7 persistence + integrations (Supabase, Upstash, Turnstile; Resend deferred) — validated end-to-end with real services; 9/9 e2e green
 - [x] B8 AI + PDF + audit pipeline — Groq strict structured output, prompt, React-PDF (local fonts), audit row, confidence guard, rate-limit retry; all contract tests pass
 - [x] B9 QA + hardening — `vuln` PASS, `revision-final` approved, Cliente Exigente Mode B `EXITO TOTAL`, partial seal emitted
-- [ ] B10 deploy + cierre — blocked until Vercel Groq env vars are configured and redeployed
+- [x] B10 deploy + cierre — canonical Vercel URL verified, public run completed, final seal emitted
 
 ## Session history
 
@@ -69,3 +67,4 @@
 | 2026-06-05 | Developer injected all 10 env vars into `.env.local` (Zero-Knowledge; Groq key verified live via `/models` 200). Ran `npm run test:e2e` and root-caused/fixed 4 runtime bugs from Supabase audit rows: (1) Groq 400 `json_validate_failed` → `reasoning_effort: low` + `max_tokens` 2000; (2) PDF font 404 (dead gstatic `v8` URL) → bundled Source Serif 4 OFL TTFs in `public/fonts/` + `next.config.ts` `outputFileTracingIncludes`; (3) Groq 429 TPM → lower ceiling + `Retry-After` retry in `ai.ts`; (4) headless Turnstile button disabled → Cloudflare test keys in `playwright.config.ts` webServer env. Final: `check` ✅, `test` 17/17 ✅, `build` ✅, `test:e2e` **9/9** ✅ with real services. B7/B8 functionally validated. | Run `vuln` then `revision-final` (+ Cliente Exigente Mode B) to emit the partial seal. `.env.example` var rename still pending (manual). |
 | 2026-06-05 | GATE 9 closure completed from local repo evidence. Confirmed visual gates (`DIRECCION-VISUAL.md` = SI, `INSPECCION-VISUAL.md` = SI), versioning doctrine (`origin` points to the project’s private GitHub repo), local validation evidence (`check`/`test`/`build`/`test:e2e` all green in the latest save state), and DevSecOps audit PASS (`reports/devsecops-audit-2026-06-05.md`). Issued `docs/GATE9_Revision_Reporte.md`, Cliente Exigente Mode B approval `comunicacion-cliente/2026-06-05-03-revision-cliente-exigente.md`, and `SELLO DE APROBACION PARCIAL.md`. | Next allowed step is GitHub synchronization of this approved local state, then `vrc` / final-close path if explicitly invoked. |
 | 2026-06-05 | Continued `busca-el-sello-final`. Synced approved partial-seal evidence and deployment hygiene to GitHub via protected PRs #1 and #2; local `main` equals `origin/main` at `3fd9cd0488754c1edffa497870e98d492dabfc12`. Vercel auto-deployed that commit and `vercel inspect https://bottleneck-radar-one.vercel.app` reports `Ready`; Node fetch confirmed canonical URL HTTP 200 with expected title/headline and no Vercel error markers. | `SELLO DE APROBACION FINAL.md` not emitted: Vercel env presence check shows legacy `OPENROUTER_*` names but no required `GROQ_API_KEY` / `GROQ_MODEL`. Add those variables to Production and Preview, redeploy `main`, then rerun `vrc`. |
+| 2026-06-05 | Final seal route completed. Added Vercel `GROQ_API_KEY` / `GROQ_MODEL`, fixed runtime trimming of Groq env values, merged PR #4, redeployed to `https://bottleneck-radar-q0fuufj4p-articrafter93s-projects.vercel.app`, and re-aliased the canonical URL `https://bottleneck-radar-one.vercel.app`. Public manual submission on the fixed deployment generated PDF `73ad7521-0486-49fa-add3-ab0d56f2eb46.pdf`, confirming end-to-end runtime health. | None. `SELLO DE APROBACION FINAL.md` and `DESCRIPCION-PORTAFOLIO.md` emitted. |
