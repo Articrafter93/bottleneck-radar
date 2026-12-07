@@ -172,14 +172,31 @@ Weekly slow tasks:
 ${tasks}${friction}`;
 }
 
+// The bundled PDF font (Source Serif 4) has no glyph for U+2011 NON-BREAKING
+// HYPHEN, which gpt-oss emits often ("one‑time"). React-PDF silently drops
+// characters the font cannot draw, so "PO‑Invoice" rendered as "POInvoice".
+// Map them to an equivalent the font does have before anything is stored.
+const PDF_SAFE_REPLACEMENTS: ReadonlyArray<[RegExp, string]> = [[/‑/g, "-"]];
+
+export function normalizeForPdf(value: string): string {
+  return PDF_SAFE_REPLACEMENTS.reduce(
+    (text, [pattern, replacement]) => text.replace(pattern, replacement),
+    value
+  );
+}
+
 // Strict constrained decoding guarantees the object shape but does NOT enforce
 // JSON Schema `maxLength`. Trim each known string field to its budget at a word
 // boundary so a slightly verbose model never fails the run on length alone.
 function clampString(value: unknown, max: number): unknown {
-  if (typeof value !== "string" || value.length <= max) {
+  if (typeof value !== "string") {
     return value;
   }
-  const slice = value.slice(0, max);
+  const text = normalizeForPdf(value);
+  if (text.length <= max) {
+    return text;
+  }
+  const slice = text.slice(0, max);
   const lastSpace = slice.lastIndexOf(" ");
   return lastSpace > max * 0.6 ? slice.slice(0, lastSpace) : slice;
 }
