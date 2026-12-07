@@ -134,8 +134,9 @@ export default async function ResultPage({ params, searchParams }: Props) {
       >
         <span>Run ID: {runId}</span>
         {run?.model_id && <span>Model: {run.model_id}</span>}
-        {run?.cost_usd && (
-          <span>Cost: ${(run.cost_usd as number).toFixed(4)}</span>
+        {/* `cost_usd && …` printed a bare "0" on free-tier runs (cost 0). */}
+        {run?.cost_usd != null && (
+          <span>Cost: ${Number(run.cost_usd).toFixed(4)}</span>
         )}
       </div>
     </main>
