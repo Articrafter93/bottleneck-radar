@@ -87,10 +87,17 @@ export function BottleneckForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await response.json()) as SubmitResponse;
+      // A platform-level failure (timeout, crash) can answer with an empty or
+      // non-JSON body; never surface the raw parser error to the visitor.
+      const data = (await response.json().catch(() => ({}))) as SubmitResponse;
 
       if (!response.ok || !data.runId || !data.signedUrl) {
-        throw new Error(data.error ?? "The analysis could not be completed.");
+        throw new Error(
+          data.error ??
+            (response.ok
+              ? "The analysis could not be completed."
+              : `The server could not finish the analysis (error ${response.status}). Please try again in a minute.`)
+        );
       }
 
       router.push(
