@@ -96,6 +96,34 @@ describe("generateLeverageMap", () => {
     expect(result.leverageMap.topThree[0]!.rationale.length).toBeLessThanOrEqual(400);
   });
 
+  it("replaces non-breaking hyphens the PDF font cannot draw", async () => {
+    const nbHyphenMap = {
+      ...validMap,
+      topThree: [{ ...validMap.topThree[0], title: "Automate PO‑Invoice Reconciliation" }],
+      fourteenDayPilot: {
+        ...validMap.fourteenDayPilot,
+        suggestion: "Create a one‑time script that flags mismatches.",
+      },
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce(
+        jsonResponse({
+          model: "openai/gpt-oss-20b",
+          choices: [{ message: { content: JSON.stringify(nbHyphenMap) } }],
+          usage: { prompt_tokens: 10, completion_tokens: 10 },
+        })
+      )
+    );
+
+    const result = await generateLeverageMap(validInput);
+    expect(result.leverageMap.topThree[0]!.title).toBe("Automate PO-Invoice Reconciliation");
+    expect(result.leverageMap.fourteenDayPilot.suggestion).toBe(
+      "Create a one-time script that flags mismatches."
+    );
+    expect(JSON.stringify(result.leverageMap)).not.toContain("‑");
+  });
+
   it("throws when Groq returns invalid JSON", async () => {
     vi.stubGlobal(
       "fetch",
