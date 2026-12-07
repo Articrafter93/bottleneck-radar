@@ -83,7 +83,8 @@ protocol. No secret values belong in source, logs, screenshots, or chat.
 |---|---|---|
 | `GROQ_API_KEY` | Hosted model call (Groq, free tier) | Yes |
 | `GROQ_MODEL` | Model override; default `openai/gpt-oss-20b` | Yes |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (`https://yppusshamktbjjzuzhnv.supabase.co`) | No secret |
+| `NEXT_PUBLIC_SUPABASE_URL` | Shared portfolio Supabase pool B (`https://qwcvhrekgcfwxpcbwtaf.supabase.co`) since 2026-12-07; the original project `yppusshamktbjjzuzhnv` no longer exists | No secret |
+| `DB_SCHEMA` | Dedicated schema inside the pool (`proj_bottleneck_radar`, migration `0002_pool_schema.sql`); defaults to `public` | No secret |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-side DB/storage access | Yes |
 | `SUPABASE_PDF_BUCKET` | PDF bucket name (`leverage-maps`) | No secret |
 | `RESEND_API_KEY` | Deferred optional email delivery | Yes |
