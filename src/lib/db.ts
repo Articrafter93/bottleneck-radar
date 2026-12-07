@@ -1,9 +1,20 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import type { LeverageMap } from "./schema";
 
-let supabase: SupabaseClient | null = null;
+// Server-only client — service role key MUST NOT reach the browser.
+// The database lives in a dedicated schema of a shared Supabase project, so the
+// client pins it: PostgREST would otherwise resolve `runs` against the first
+// exposed schema. Defaults to `public` for a standalone project.
+function buildClient(url: string, serviceRoleKey: string, schema: string) {
+  return createClient(url, serviceRoleKey, {
+    auth: { persistSession: false },
+    db: { schema },
+  });
+}
 
-function getSupabase(): SupabaseClient {
+let supabase: ReturnType<typeof buildClient> | null = null;
+
+function getSupabase(): ReturnType<typeof buildClient> {
   if (supabase) return supabase;
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -12,10 +23,7 @@ function getSupabase(): SupabaseClient {
     throw new Error("Supabase server credentials are not configured");
   }
 
-  // Server-only client — service role key MUST NOT reach the browser.
-  supabase = createClient(url, serviceRoleKey, {
-    auth: { persistSession: false },
-  });
+  supabase = buildClient(url, serviceRoleKey, process.env.DB_SCHEMA?.trim() || "public");
   return supabase;
 }
 
