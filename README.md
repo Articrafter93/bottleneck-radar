@@ -23,15 +23,15 @@ A small web tool that gives a small-business owner a one-page PDF "Leverage Map"
 
 ## Technology stack
 
-Next.js 16 App Router · Tailwind 4 · TypeScript · Groq API (`openai/gpt-oss-20b`, strict JSON-Schema structured output, free tier) · `@react-pdf/renderer` · Supabase Postgres + Storage · Resend (deferred) · Upstash Redis · Cloudflare Turnstile · Zod. Deployed on Vercel. Repository on GitHub (private).
+Next.js 16 App Router · Tailwind 4 · TypeScript · Groq API (`openai/gpt-oss-20b`, strict JSON-Schema structured output, free tier) · `@react-pdf/renderer` · Supabase Postgres + Storage · Resend (deferred) · Upstash Redis · Cloudflare Turnstile · Zod. Deployed on Vercel. Repository on GitHub (public).
 
 Full justification per layer in [`PLAN.md`](./PLAN.md) (Full-Stack Production Matrix).
 
 ## Project URLs
 
 - **Production / canonical:** https://bottleneck-radar-one.vercel.app
-- **Verified deployment:** https://bottleneck-radar-q0fuufj4p-articrafter93s-projects.vercel.app
-- **Repository:** https://github.com/Articrafter93/bottleneck-radar (private)
+- **Verified deployment:** https://bottleneck-radar-ipj8n22py-articrafter93s-projects.vercel.app
+- **Repository:** https://github.com/Articrafter93/bottleneck-radar (public)
 
 ## Key documentation
 

@@ -11,17 +11,34 @@
 - **Client type:** `fictitious`
 - **Fictitious project type:** `functional`
 - **Portfolio posture:** `portfolio-grade functional asset` — use portfolio/free-tier service setup where possible, without downgrading the real functional pipeline to a mock/demo flow.
-- **Last session:** 2026-06-05
+- **Last session:** 2026-12-07 — live demo repaired and final seal re-issued (see "2026-12-07 incident" below)
 - **AI provider:** **Groq** (`openai/gpt-oss-20b`, free tier, OpenAI-compatible, strict structured output via constrained decoding). Replaced OpenRouter, whose `:free` routes do not support `structured_outputs` (confirmed against the live catalog; 0/11 runs ever completed). Change note: `comunicacion-cliente/2026-06-05-02-cambio-proveedor-ia-groq.md`.
 - **Validation status (Claude Code env, 2026-06-05):** `npm run check` ✅, `npm run test` ✅ 17/17, `npm run build` ✅, `npm run test:e2e` ✅ **9/9 with real external services** (Groq + Supabase + Upstash + Turnstile). B7/B8 functionally validated end-to-end.
 - **Runtime bugs fixed this session (root-caused from Supabase audit rows, not blind):** (1) Groq 400 `json_validate_failed` — gpt-oss is a reasoning model, 1200 token ceiling truncated JSON; fixed with `reasoning_effort: low` + `max_tokens: 2000`. (2) PDF font 404 — versioned gstatic URL rotated and died; fixed by bundling Source Serif 4 (OFL) locally in `public/fonts/` + `outputFileTracingIncludes`. (3) Groq 429 TPM — inflated ceiling reserved ~7250 of 8000 free-tier TPM; fixed with lower ceiling + `Retry-After`-honoring retry. (4) UI button disabled in headless — real Turnstile site key needs interactive solve; fixed with Cloudflare's documented test keys in the e2e webServer only.
-- **Next action:** No immediate blocker. Project is in verified exhibition state; any future change must preserve the final-seal conditions.
+- **Next action:** No immediate blocker. Before showing the demo to a recruiter, confirm the Supabase pool B (`portafolio-45-project-b`) is `ACTIVE_HEALTHY`: free projects pause after inactivity even with the keep-alive ping.
+
+### 2026-12-07 incident — live demo stopped generating the PDF
+
+- **Symptom:** the form showed `Failed to execute 'json' on 'Response': Unexpected end of JSON input`; no PDF.
+- **Root causes (measured):** (1) the Upstash REST token stored in Vercel was rejected (`WRONGPASS`) and `checkRateLimit` had no try/catch, so the route returned an empty 500; (2) the original Supabase project `yppusshamktbjjzuzhnv` no longer exists (API: "Resource has been removed", domain NXDOMAIN).
+- **Fix:** PR #6 — `/api/submit` always answers JSON, the rate limiter fails open with a log, audit-row updates cannot break the response, and the form shows a readable error. PR #7 — moved to the shared Supabase pool B as schema `proj_bottleneck_radar` (`DB_SCHEMA`, migration `0002_pool_schema.sql`: RLS deny for anon/authenticated, private `leverage-maps` bucket). PR #8 — `next` 16.5.1 for a critical advisory (also closes `sharp`). PR #9 — the result page printed a bare "0" for free-tier runs (`cost_usd && …`); now shows `Cost: $0.0000`. PR #10 — gpt-oss emits U+2011 NON-BREAKING HYPHEN, which Source Serif 4 has no glyph for, so React-PDF dropped it ("POInvoice", "onetime"); model strings now map it to an ASCII hyphen. New Upstash token and Supabase secret key set in Vercel by the developer.
+- **Verified:** real runs on the public URL `b5b447d0…`, `c8d54874…`, `46032a83…` and `74b3d618…`, all `completed` with the PDF in the bucket; the last one after PR #10, with hyphens visible. `npm run check` ✅, `npm test` ✅ 24/24, `npm run build` ✅.
+- **Known leftover:** PDFs generated before PR #10 (including the June ones) still miss those hyphens; they are not regenerated.
 
 ---
 
 ## Active blockers
 
 None. Final seal conditions are currently satisfied.
+
+### Backlog (non-blocking, justified)
+
+| # | Item | Why it does not block the seal |
+|---|---|---|
+| 1 | `zod` 3 → 4 (high advisory: memory exhaustion validating oversized constrained collections) | Major version change. The advisory concerns oversized collections, and the only collection in the input (`slowTasks`) is capped at 3 items of ≤300 chars. Handled in the Dependabot follow-up session. |
+| 2 | Remaining Dependabot alerts on dev dependencies | Not shipped to production (`npm audit --omit=dev` reports only the `zod` item). |
+| 3 | Supabase free pool pauses on inactivity | Platform limit shared by all portfolio demos; investigated as a governed change (Polimatus). Mitigation: check `ACTIVE_HEALTHY` before a demo. |
+| 4 | Local `.env.local` still has the old Supabase/Upstash values | Production does not use it; the developer updates it before local work. |
 
 ### Resolved blockers
 

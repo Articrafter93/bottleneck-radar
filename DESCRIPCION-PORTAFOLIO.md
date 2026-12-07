@@ -3,7 +3,7 @@
 **Proyecto:** Bottleneck Radar
 **URL:** https://bottleneck-radar-one.vercel.app
 **Estado:** sello-final-vigente
-**Fecha:** 2026-06-05
+**Fecha:** 2026-12-07
 
 ## Resumen
 
@@ -34,5 +34,5 @@ The app is built as a functional full-stack workflow rather than a simple model 
 ## Evidencia
 
 - Sello final: `SELLO DE APROBACION FINAL.md`
-- Commit desplegado: `12ae06806f9fe9180004a13d85e60727140084f1`
-- Deployment: https://bottleneck-radar-q0fuufj4p-articrafter93s-projects.vercel.app
+- Commit desplegado: `0bfbef67543b13060544eeaf99b7b2d64c97f21a`
+- Deployment: https://bottleneck-radar-ipj8n22py-articrafter93s-projects.vercel.app
