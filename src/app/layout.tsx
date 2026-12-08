@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-// Self-hosted through next/font: preloaded, with a size-adjusted fallback so the
-// swap does not shift the layout. The PDF renderer reads the same files.
+// Self-hosted through next/font, with a size-adjusted fallback so the swap does
+// not shift the layout. Not preloaded: the three TTF files weigh ~570 KB and,
+// preloaded, they delayed the largest paint (the hero heading) on mobile; the
+// page renders with the fallback and swaps when the serif arrives. The PDF
+// renderer reads the same files.
 const sourceSerif = localFont({
   src: [
     { path: "../../public/fonts/SourceSerif4-Regular.ttf", weight: "400", style: "normal" },
@@ -12,6 +15,7 @@ const sourceSerif = localFont({
   ],
   variable: "--font-source-serif",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
