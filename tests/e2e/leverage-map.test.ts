@@ -278,6 +278,20 @@ test("signed result link keeps the same PDF downloadable", async ({
     realisticRun.signedUrl!
   );
   await expectSignedPdf(request, realisticRun.signedUrl!);
+
+  // The result screen leads back to the form without a call to action.
+  await page.getByRole("link", { name: "Start a new map" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("button", { name: "Create leverage map" })).toBeVisible();
+});
+
+test("unknown pages explain themselves and lead back to the diagnostic", async ({ page }) => {
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "This page does not exist." })).toBeVisible();
+  await page.getByRole("link", { name: "Back to the diagnostic" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("button", { name: "Create leverage map" })).toBeVisible();
 });
 
 // Smoke test with no external calls: the form renders, and the submit button
