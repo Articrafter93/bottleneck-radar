@@ -85,3 +85,58 @@ El activo supera GATE 9 a nivel tecnico. La ruta de sello parcial queda respalda
 ## Accion requerida
 
 Listo para el siguiente paso permitido por doctrina: **sincronizacion GitHub del estado local aprobado**, y despues la ruta `vrc` / deploy-final-close si se invoca explicitamente.
+
+---
+
+# Re-revisión GATE 9 — 2026-12-08
+
+**Estado:** RECHAZADO (`PR_REJECTED`)
+**Fecha y ejecutor:** 2026-12-08 — `revision-final`, Frente de Bottleneck Radar 1 (macro Portafolio Profesional), en solo lectura
+**Commit auditado:** `7d96aa2` más el cambio sin commit de H1, H2 y la migración `0003` (formulario, `page.tsx`, `email.ts`, `tests/unit/email-field.test.ts`, migraciones `0001` y `0003`)
+**Contexto:** re-sellado después de que `reclutador-exigente` devolvió NO_APTO_PORTAFOLIO, con la cascada de sellos aplicada. El registro del 2026-06-05, arriba, se conserva sin cambios.
+**Ruta de la matriz:** `PLAN.md` · **WF-011:** FAIL (ver R3)
+
+## Resumen
+
+El código pasa los controles estáticos críticos. El rechazo viene de cuatro frentes: la doctrina posterior al 2026-06-05 (7.1, observabilidad de un activo vivo), una dependencia de producción con un aviso alto, una matriz con evidencia que ya no es cierta, y métricas de rendimiento y accesibilidad que no se pudieron medir hoy.
+
+## Hallazgos bloqueantes
+
+| # | Control | Evidencia | Acción requerida |
+|---|---|---|---|
+| R1 | Cero vulnerabilidades sin parchear | `npm audit --omit=dev`: `zod <4.6.6`, **high** (GHSA-mrhx-c7xc-m3w5); la corrección es zod 4, con cambios incompatibles. `npm audit` completo: 4 vulnerabilidades (3 moderate en dependencias de desarrollo, entre ellas `@vitest/mocker <=4.1.11`; 1 high) | Migrar a zod 4 y actualizar las de desarrollo. Hay que instalar dependencias, lo que necesita el sí del developer |
+| R2 | 7.1 Observabilidad de un activo que queda vivo | Las filas `Observability` y `Error tracking and alerting` solo tienen logs y la tabla `runs`. No hay herramienta de vigilancia sobre `bottleneck-radar-one.vercel.app`, ni canal de alerta, ni constancia de que una alerta haya llegado | Un monitor (Better Stack, plan gratuito; según `CONTEXTO-PRODUCCION.md` de la vitrina quedan cupos) sobre la URL canónica, con alerta por correo y una prueba de alarma ejercida con su constancia. Es configuración de una cuenta externa: necesita el sí del developer |
+| R3 | WF-011, evidencia veraz en la matriz | `Database and storage` y `Compliance and data privacy` dicen «90-day auto-delete (Supabase scheduled function)», que nunca existió (lo corrige la `0003`). `Version control` dice «GitHub private repo», y el repo es público. `CI/CD pipeline` mitiga con «branch protection + required PR previews», pero `gh api …/branches/main/protection` devuelve **404 Branch not protected**. `Testing strategy` declara «Lighthouse ≥ 90 × 4», sin evidencia vigente | Corregir las filas en `PLAN.md` con evidencia real. Para la protección de rama: activarla (cambio de configuración del repo, lo decide el developer) o quitar esa mitigación de la fila |
+| R4 | Cero warnings | `npm test` imprime el aviso de Vite «ESM syntax in a file loaded as CommonJS (vitest.config.ts)» | **Resuelto el mismo día:** `vitest.config.mts`, con `import.meta.dirname` en lugar de `__dirname` (el loader nativo de Vite lo pedía). `npm test`: 0 avisos, 29/29 |
+| R5 | B1, B2, B3, B10 y B11 (Core Web Vitals y Lighthouse ≥ 90 en móvil) y C8 (axe), todos CRÍTICOS | Sin medir hoy: la API de PageSpeed devolvió «Quota exceeded» y no hay Lighthouse ni axe instalados en el proyecto | Medir con Lighthouse y axe (una herramienta en el scratchpad, con el OK del developer, o la que use el Frente de la Vitrina) sobre la URL canónica en móvil |
+
+## Fallos MAYORES (deuda registrada; dos o más rechazan)
+
+| ID | Criterio | Evidencia |
+|---|---|---|
+| B9 | Fuentes solo vía `next/font` | `src/app/globals.css:3-19` carga Source Serif 4 con `@font-face`. Se eligió así porque el PDF usa los mismos archivos locales, pero el control pide `next/font` |
+| B8 | Scripts de terceros con `lazyOnload` | Turnstile (`bottleneck-form.tsx:119-124`) usa la estrategia por defecto con `async defer`. Es justificable porque el envío depende del widget, pero no cumple el control tal como está escrito |
+
+## Lo que pasa
+
+| Control | Evidencia |
+|---|---|
+| Correo corporativo | `comunicacion-cliente/2026-06-03-01-correo-corporativo-inicial.md` |
+| Clasificación viva | `CLASIFICACION-ACTIVO.md`: `estado_clasificacion: "final"` (l. 53), `confianza_clasificacion: "alta"` (l. 43) |
+| A1, A6, A7, A10 | Un solo `<h1>` por página (`page.tsx:11`, `result/[runId]/page.tsx:41`); 0 `any`; `"strict": true`; sin `useEffect` con recursos externos |
+| B4 | 0 `<img>` nativos |
+| Sin supresiones | 0 `eslint-disable`, `ts-ignore` y `ts-expect-error` |
+| Errores | `tsc --noEmit` 0, `eslint .` 0, unit 29/29, `next build` limpio |
+| Seguridad | Sin secretos en el árbol; RLS activo y `anon`/`authenticated` revocados; bearer en tiempo constante |
+| Datos | Migración `0003` aplicada y verificada en el pool B (solo el `comment on table`; 4 filas intactas) |
+| Navegador normal | La demo canónica abre sin login (las URL de deployment y preview están detrás del SSO de Vercel: no se enlazan) |
+| Dirección e inspección visual | `DIRECCION-VISUAL.md` y `INSPECCION-VISUAL.md`: `SI` (2026-06-04). Pendiente de confirmar que siguen vigentes tras el cambio del formulario |
+
+## No ejecutado
+
+- `cliente-exigente` Modo B: no corresponde mientras el veredicto propio sea `PR_REJECTED`.
+- e2e con servicios reales (9 tests): se corre en la re-revisión, una vez resuelto R1.
+
+## Acción requerida
+
+Resolver R1 a R5, y B8 y B9 o su justificación aceptada. Después, re-revisión con delta audit sobre esos IDs, `cliente-exigente` Modo B, `reclutador-exigente`, VFH y `vrc`.
