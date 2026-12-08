@@ -138,7 +138,7 @@ async function handleSubmit(req: NextRequest) {
   logger.info("Run started", runId, { ip: ip.substring(0, 8) + "..." });
   await recordRunUpdate(runId, { status: "processing" });
 
-  // --- 6. Generate leverage map via OpenRouter ---
+  // --- 6. Generate leverage map via Groq (strict structured output) ---
   let aiResult;
   try {
     aiResult = await generateLeverageMap(input);

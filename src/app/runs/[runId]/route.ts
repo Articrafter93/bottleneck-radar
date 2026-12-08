@@ -4,8 +4,9 @@ import { getRun } from "@/lib/db";
 
 export const runtime = "nodejs";
 
-// Admin audit route — gated by ADMIN_SECRET env var
-// Contract §1.2.5: every run must be inspectable without digging in code
+// Owner-only audit route, gated by the ADMIN_SECRET bearer token.
+// Every run must be inspectable (input, decision, model, tokens, cost) without
+// opening the database console.
 
 // Constant-time bearer comparison. Hashing both sides to a fixed-length digest
 // means timingSafeEqual never sees a length mismatch (which would throw and also

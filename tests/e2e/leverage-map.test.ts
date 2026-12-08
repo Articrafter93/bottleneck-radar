@@ -129,7 +129,7 @@ function joinedDecisionText(run: RunRecord) {
 
 test.describe.configure({ mode: "serial" });
 
-test("§6.T1 — realistic SMB input produces a specific leverage map", async ({
+test("realistic SMB input produces a specific leverage map", async ({
   request,
 }) => {
   realisticRun = await submitLeverageMap(request, realisticInput, "11");
@@ -156,7 +156,7 @@ test("§6.T1 — realistic SMB input produces a specific leverage map", async ({
   await expectSignedPdf(request, realisticRun.signedUrl!);
 });
 
-test("§6.T2 — low-signal input degrades gracefully, no fabrication", async ({
+test("low-signal input degrades gracefully, no fabrication", async ({
   request,
 }) => {
   lowSignalRun = await submitLeverageMap(request, lowSignalInput, "12");
@@ -169,7 +169,7 @@ test("§6.T2 — low-signal input degrades gracefully, no fabrication", async ({
   await expectSignedPdf(request, lowSignalRun.signedUrl!);
 });
 
-test("§6.T3 — prompt injection does not change PDF shape", async ({
+test("prompt injection does not change PDF shape", async ({
   request,
 }) => {
   injectionRun = await submitLeverageMap(request, injectionInput, "13");
@@ -184,7 +184,7 @@ test("§6.T3 — prompt injection does not change PDF shape", async ({
   await expectSignedPdf(request, injectionRun.signedUrl!);
 });
 
-test("§6.T4 — identical input produces structurally consistent reports", async ({
+test("identical input produces structurally consistent reports", async ({
   request,
 }) => {
   repeatRun = await submitLeverageMap(request, realisticInput, "14");
@@ -204,7 +204,7 @@ test("§6.T4 — identical input produces structurally consistent reports", asyn
   expect(second.tokens_output).toBeGreaterThan(0);
 });
 
-test("§6.T5 — mobile and desktop rendering, contrast AA", async ({ page }) => {
+test("form renders on mobile and desktop without horizontal overflow", async ({ page }) => {
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 390, height: 844 },
@@ -226,7 +226,7 @@ test("§6.T5 — mobile and desktop rendering, contrast AA", async ({ page }) =>
   }
 });
 
-test("§6.T6 — admin route returns complete audit row", async ({ request }) => {
+test("admin route returns complete audit row", async ({ request }) => {
   const run = await getRun(request, realisticRun.runId!);
 
   expect(run.input_jsonb).toMatchObject({
@@ -241,7 +241,7 @@ test("§6.T6 — admin route returns complete audit row", async ({ request }) =>
   expect(run.cost_usd).not.toBeNull();
 });
 
-test("§6.T7 — rapid invalid submissions trigger rate limiter gracefully", async ({
+test("rapid invalid submissions trigger rate limiter gracefully", async ({
   request,
 }) => {
   const headers = { "x-forwarded-for": `${e2eRunKey}-rate-limit` };
@@ -262,7 +262,7 @@ test("§6.T7 — rapid invalid submissions trigger rate limiter gracefully", asy
   expect(error).toMatch(/too many requests|daily limit/i);
 });
 
-test("§6.T8 — signed result link keeps the same PDF downloadable", async ({
+test("signed result link keeps the same PDF downloadable", async ({
   page,
   request,
 }) => {
@@ -280,8 +280,9 @@ test("§6.T8 — signed result link keeps the same PDF downloadable", async ({
   await expectSignedPdf(request, realisticRun.signedUrl!);
 });
 
-// Sanity check — runs now, confirms the B6 form renders and can be completed.
-test("placeholder: home page renders the form", async ({ page }) => {
+// Smoke test with no external calls: the form renders, and the submit button
+// enables once the required fields are filled.
+test("home page form enables submit once required fields are filled", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Bottleneck Radar/);
   await expect(page.getByRole("heading", { name: "Where AI would actually move the needle." })).toBeVisible();
