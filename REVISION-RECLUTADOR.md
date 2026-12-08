@@ -6,7 +6,16 @@
 **Commit evaluado:** `ef510786c2c3af4aa8a009d69d145e559c388500` (`main`; el desplegado es `0bfbef6`, y la diferencia es solo documentación)
 **Demo:** https://bottleneck-radar-one.vercel.app · **Repo:** https://github.com/Articrafter93/bottleneck-radar (público)
 
-**Resultado: NO_APTO_PORTAFOLIO** (re-evaluación del 2026-12-08 sobre `b2a88eb`: 2 cabos sueltos, ver abajo)
+**Resultado: APTO_PORTAFOLIO** (cierre del 2026-12-08 sobre `6400fc3` y la nueva `DESCRIPCION-PORTAFOLIO.md`; historial abajo)
+
+## Cierre — 2026-12-08
+
+| # | Estado | Evidencia |
+|---|---|---|
+| R-1 | **Cerrado** | `DESCRIPCION-PORTAFOLIO.md`, reescrita en inglés con la plantilla de `add-to-portfolio` §4 (decisión del developer, «Ya, en inglés»): solo la URL canónica, sin citar sellos ni artefactos de proceso, sin URL tras SSO, y con los niveles de costo en inglés (`rg` de `SELLO`, `Polimatus`, `GATE` y de los hosts de deployment: 0) |
+| R-2 | **Cerrado por condición de merge** | Decisión del developer («Sí, squash al mergear»): `vrc` integra `fix/gate9-rereview` en `main` con **squash** y un título y cuerpo en inglés sin jerga, y no se reescribe nada publicado. Queda registrado en el PVC del frente. **Si la rama se integra sin squash, este APTO queda invalidado** |
+
+Las 4 capas pasan: README para reclutador, tests honestos (34 unitarios y 9 e2e con servicios reales), comentarios veraces con su porqué y control de acceso en el servidor, y ninguna red flag (sin debug, sin secretos, `.env*` sin versionar, ruta de admin cerrada, sin 500 en el flujo, sin TODO). El barrido objetivo sobre `src/`, `tests/`, el README y la descripción da 0.
 
 ## Re-evaluación — 2026-12-08, rama `fix/gate9-rereview` (`b2a88eb` y la meta description sin commit)
 
