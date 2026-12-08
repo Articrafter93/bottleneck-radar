@@ -53,3 +53,30 @@ next-env.d.ts
 AGENTS.md
 
 .env*.local
+
+# Internal process documents (kept locally, not part of the public repository)
+comunicacion-cliente/
+comunicacion-clientes/
+BRIEF.md
+PLAN.md
+QUE-FALTA.md
+REDO-TRACKING.md
+CHECKLIST-CONTROL.md
+CLASIFICACION-ACTIVO.md
+MATRIZ-BACKEND.md
+MOTION-STRATEGY.md
+HERRAMIENTAS-EXTERNAS.md
+DIRECCION-VISUAL.md
+INSPECCION-VISUAL.md
+REVISION-RECLUTADOR.md
+01-BRIEFING.md
+02-ARQUITECTURA-SITIO.md
+00-ARQUITECTURA-PROYECTO.md
+GEMINI.md
+docs/GATE9_Revision_Reporte.md
+SELLO DE APROBACION PARCIAL.md
+SELLO DE APROBACION FINAL.md
+VERIFICACION-FUNCIONAL-HUMANA.md
+SEGOP.md
+MCP-SETUP-NOTAS.md
+reports/devsecops-audit-2026-06-05.md

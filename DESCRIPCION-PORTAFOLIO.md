@@ -1,7 +1,7 @@
 # PORTFOLIO DESCRIPTION
 
 **Project:** Bottleneck Radar
-**Status:** Final verification in progress
+**Status:** Final approval in force (verified on the public URL, December 2026)
 **Category:** Business Web Applications
 **Version:** 0.1.0
 **Public URL:** https://bottleneck-radar-one.vercel.app
@@ -52,7 +52,8 @@ A Next.js 16 App Router application on Vercel. The submit route runs a composed 
 
 - Unit tests: 34 passing (validation rules, cost ceiling, confidence guard, rate limiter, route failure modes).
 - End-to-end tests against the real services: 9 passing (realistic input, low-signal input, prompt injection, repeat consistency, mobile and desktop layout, audit row, rate limit, signed download, form).
-- Lighthouse on the public URL, mobile: Performance 97, Accessibility 100, Best Practices 96.
+- Lighthouse on the public URL, mobile (median of five runs): Performance 95, Accessibility 100, Best Practices 100, SEO 100.
+- Uptime monitoring with an e-mail alert.
 - `npm audit`: 0 vulnerabilities.
 
 ## Guide for recruiter or client
