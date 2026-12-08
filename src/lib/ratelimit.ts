@@ -55,6 +55,14 @@ export async function checkRateLimit(ip: string): Promise<RateLimitResult> {
     getPerDayLimiter().limit(ip),
   ]);
 
+  // @upstash/ratelimit does not throw when Redis is unreachable or rejects the
+  // credentials: after its internal timeout it resolves `success: true` with
+  // `reason: "timeout"`. Surface that as an error so the route logs it and fails
+  // open visibly, instead of the limiter switching itself off in silence.
+  if (windowResult.reason === "timeout" || dailyResult.reason === "timeout") {
+    throw new Error("Rate limiter timed out: Redis did not answer");
+  }
+
   if (!windowResult.success) {
     const retryAfter = windowResult.reset
       ? Math.ceil((windowResult.reset - Date.now()) / 1000)
