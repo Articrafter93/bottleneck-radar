@@ -140,3 +140,20 @@ El código pasa los controles estáticos críticos. El rechazo viene de cuatro f
 ## Acción requerida
 
 Resolver R1 a R5, y B8 y B9 o su justificación aceptada. Después, re-revisión con delta audit sobre esos IDs, `cliente-exigente` Modo B, `reclutador-exigente`, VFH y `vrc`.
+
+## Delta audit — 2026-12-08 (rama `fix/gate9-rereview`, sin commit)
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| R1 | **PASS** | zod 4.6.7 (`z.email()`, `z.flattenError()`) y vitest y `@vitest/coverage-v8` en 4.1.12, instalados con `--ignore-scripts` (alternativa segura del asesor). `npm audit`: **0 vulnerabilidades**. tsc 0, lint 0, unit 29/29 sin avisos, `next build` limpio |
+| R2 | **pendiente del developer** | Los monitores de Better Stack los crea el developer en la web; después se verifican en solo lectura y se citan aquí |
+| R3 | **parcial** | `PLAN.md` corregido: Database, Version control (repo público), Compliance (sin retención automática, aviso veraz, campo de correo condicionado) y Testing strategy (Lighthouse con evidencia). La protección de `main` todavía no está activa (`gh api …/protection` da 404 y los rulesets de `main` están vacíos a esta hora): la activa el developer y se vuelve a medir |
+| R4 | **PASS** | Ver arriba |
+| R5 | **PASS (sobre el deployment vigente)** | Lighthouse 12.8.2, móvil, 3 corridas sobre la URL canónica (deployment `ef51078`); mediana: Performance **95**, Accessibility **100** (axe-core, 0 auditorías fallidas), LCP **1.92 s**, CLS **0.022**, TBT **182 ms** (proxy de INP). `render-blocking-resources` = 1 (B10); el insight solo señala el CSS de Next, de 3 KB, sin ahorro estimado. Hay que repetirlo sobre el deployment nuevo antes del sello |
+| B9 | **PASS** | Source Serif 4 se carga con `next/font/local` en `src/app/layout.tsx`. Se retiraron los `@font-face`; el PDF sigue usando los mismos TTF de `public/fonts` |
+| B8 | **Justificado** | Turnstile sin `lazyOnload`: el botón de envío depende del token del widget, y retrasarlo hasta el `onload` de la página dejaría el formulario bloqueado más tiempo. La estrategia por defecto, `afterInteractive`, con `async defer`, es la adecuada para un script que bloquea un flujo crítico |
+| Extra | **PASS** | Quitadas tres referencias internas que quedaban en el código: `globals.css` y `LeverageMap.tsx` («contract §2.3») y el comentario «private during development» de `layout.tsx` |
+
+**Bloqueo nuevo, de entorno y no de código:** el e2e local falla en el primer test por credenciales viejas en `.env.local`. Upstash responde `WRONGPASS` y el limitador falla abierto, que es lo esperado. Supabase responde «server credentials are not configured», y la ruta da `503 Storage unavailable`. Las credenciales nuevas del 7-dic están solo en Vercel. No se escribió ninguna fila ni se llamó a Groq. Para correr el e2e, el developer pone las credenciales locales; el agente no toca secretos.
+
+**Estado:** sigue `PR_REJECTED` hasta R2, la protección de rama de R3 y el e2e verde.

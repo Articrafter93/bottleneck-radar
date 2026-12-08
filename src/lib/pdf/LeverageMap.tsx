@@ -10,7 +10,7 @@ import type { LeverageMap } from "@/lib/schema";
 
 registerFonts();
 
-// Design tokens from contract §2.3
+// Design tokens shared with the web UI (src/app/globals.css)
 const T = {
   bg: "#FAFAF7",
   text: "#111111",

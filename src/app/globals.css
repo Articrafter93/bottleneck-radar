@@ -1,31 +1,11 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("/fonts/SourceSerif4-Regular.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("/fonts/SourceSerif4-Italic.ttf") format("truetype");
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("/fonts/SourceSerif4-SemiBold.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
+/* Source Serif 4 is loaded through next/font/local in layout.tsx (self-hosted,
+   preloaded, no layout shift). The same TTF files in public/fonts also feed the
+   PDF renderer (src/lib/pdf/fonts.ts). */
 
 /* =============================================================
-   Bottleneck Radar — Design tokens (contract §2.3)
+   Bottleneck Radar — Design tokens
    Editorial, near-monochrome. Anti-hype. Paper-like.
    ============================================================= */
 
@@ -38,7 +18,7 @@
   --color-muted: #6b6760;       /* secondary text, metadata, run ID line */
 
   /* Typography */
-  --font-serif: "Source Serif 4", "EB Garamond", Georgia, serif;
+  --font-serif: var(--font-source-serif), "EB Garamond", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
 
   /* Spacing scale base */
@@ -55,7 +35,7 @@
   --color-accent: #a86a2c;
   --color-rule: #d6d2c7;
   --color-muted: #6b6760;
-  --font-family-serif: "Source Serif 4", "EB Garamond", Georgia, serif;
+  --font-family-serif: var(--font-source-serif), "EB Garamond", Georgia, serif;
   --font-family-sans: "Inter", system-ui, sans-serif;
 }
 

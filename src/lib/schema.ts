@@ -18,7 +18,7 @@ export const FormInputSchema = z.object({
     .min(1, "Please describe at least one slow task")
     .max(3, "Up to three slow tasks"),
   recentFriction: z.string().max(500).optional(),
-  email: z.string().email().optional().or(z.literal("")),
+  email: z.email().optional().or(z.literal("")),
   turnstileToken: z.string().min(1, "CAPTCHA token required"),
 });
 
