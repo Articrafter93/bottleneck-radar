@@ -139,7 +139,7 @@ export function LeverageMapDocument({ map, runId, modelId, date }: Props) {
         {/* Header */}
         <Text style={styles.title}>Bottleneck Radar</Text>
         <Text style={styles.subtitle}>
-          Where AI would actually move the needle · {date}
+          Where your week actually gets stuck · {date}
         </Text>
         <View style={styles.rule} />
 

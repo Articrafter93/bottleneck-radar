@@ -213,7 +213,7 @@ test("form renders on mobile and desktop without horizontal overflow", async ({ 
     await page.goto("/");
     await expect(
       page.getByRole("heading", {
-        name: "Where AI would actually move the needle.",
+        name: "Where your week actually gets stuck, and what to fix first.",
       })
     ).toBeVisible();
     await expect(page.getByLabel("Tools in use")).toBeVisible();
@@ -285,7 +285,9 @@ test("signed result link keeps the same PDF downloadable", async ({
 test("home page form enables submit once required fields are filled", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Bottleneck Radar/);
-  await expect(page.getByRole("heading", { name: "Where AI would actually move the needle." })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Where your week actually gets stuck, and what to fix first." })
+  ).toBeVisible();
   await page.getByLabel("Tools in use").fill("QuickBooks, HubSpot, Slack");
   await page
     .getByLabel("What recurring work eats the most time each week?")

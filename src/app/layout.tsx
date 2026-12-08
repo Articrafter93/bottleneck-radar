@@ -18,7 +18,6 @@ export const metadata: Metadata = {
   title: "Bottleneck Radar",
   description:
     "Find out where AI would actually pay off in your business — in about five minutes, without a consultant call.",
-  robots: { index: false, follow: false }, // a demo tool: kept out of search results
 };
 
 export default function RootLayout({

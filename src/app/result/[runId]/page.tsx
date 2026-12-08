@@ -55,7 +55,7 @@ export default async function ResultPage({ params, searchParams }: Props) {
             margin: 0,
           }}
         >
-          One honest page on where AI moves the needle in your business.
+          One honest page on where your week gets stuck and what to fix first.
         </p>
       </div>
 
