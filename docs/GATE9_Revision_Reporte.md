@@ -157,3 +157,21 @@ Resolver R1 a R5, y B8 y B9 o su justificación aceptada. Después, re-revisión
 **Bloqueo nuevo, de entorno y no de código:** el e2e local falla en el primer test por credenciales viejas en `.env.local`. Upstash responde `WRONGPASS` y el limitador falla abierto, que es lo esperado. Supabase responde «server credentials are not configured», y la ruta da `503 Storage unavailable`. Las credenciales nuevas del 7-dic están solo en Vercel. No se escribió ninguna fila ni se llamó a Groq. Para correr el e2e, el developer pone las credenciales locales; el agente no toca secretos.
 
 **Estado:** sigue `PR_REJECTED` hasta R2, la protección de rama de R3 y el e2e verde.
+
+## Cierre del delta — 2026-12-08
+
+| Control | Estado | Evidencia |
+|---|---|---|
+| R1 a R5, B8, B9 | **PASS / justificado** | Ver las tablas de arriba (commits `b3df93b`, `9402679`, `0ba9226`) |
+| Rate limiter (hallazgo de la re-revisión) | **PASS** | `@upstash/ratelimit` respondía `success: true` con `reason: "timeout"` sin lanzar error, y el limitador se apagaba en silencio. `src/lib/ratelimit.ts` lo convierte ahora en un error que la ruta registra, con 5 tests (`1ceff73`) |
+| E2E con servicios reales | **PASS 9/9** | Pruebas 2 a 6 en la corrida de la tarde. Las pruebas 1, 7, 8 y 9 pasaron después de corregir el entorno: 4/4 en 24.7 s; la 7 da **429** en la sexta petición |
+| Unit / tsc / lint / build | **PASS** | 34/34, 0, 0, build limpio |
+| `npm audit` | **PASS** | 0 vulnerabilidades |
+
+**Causa del falso `WRONGPASS` (de entorno, no de código):** el Windows del developer tiene `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` definidas de forma global, con un token viejo. Next no reemplaza una variable ya presente en el proceso, así que el `.env.local` nunca se usaba. Comprobado solo con presencia y longitudes, sin imprimir valores. Con esas dos variables quitadas del proceso, el token de `.env.local`, copiado de la consola de Upstash, da `PONG`, y el limitador bloquea la sexta petición. Las e2e de arriba corrieron así (`env -u UPSTASH_REDIS_REST_URL -u UPSTASH_REDIS_REST_TOKEN`).
+
+**Pendiente fuera de este reporte:** producción usa las variables de Vercel, que el developer actualizó y redesplegó (`dpl_rhdnPGdgfWWMfqWYtaMT5k6bPZZP`, READY). El límite en vivo se prueba en la VFH (prueba 7).
+
+## Veredicto de la re-revisión
+
+**PR_APPROVED** (`WF-011 PASS`). Siguiente: `cliente-exigente` Modo B → `reclutador-exigente` → VFH en Chrome → `vrc`.
