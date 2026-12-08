@@ -190,9 +190,9 @@ export function BottleneckForm({ emailEnabled }: { emailEnabled: boolean }) {
       </div>
 
       <p className="privacy-note">
-        No account is created. This is a public demo: your answers and the
-        generated PDF are kept in a private store so each run can be audited, so
-        please do not enter confidential details.
+        No account is created. Your answers and the generated PDF are kept in a
+        private store so each run can be audited, so please do not enter
+        confidential details.
         {emailEnabled && " Email is used only to send the PDF copy."}
       </p>
 
