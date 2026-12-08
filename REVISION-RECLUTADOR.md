@@ -6,7 +6,20 @@
 **Commit evaluado:** `ef510786c2c3af4aa8a009d69d145e559c388500` (`main`; el desplegado es `0bfbef6`, y la diferencia es solo documentación)
 **Demo:** https://bottleneck-radar-one.vercel.app · **Repo:** https://github.com/Articrafter93/bottleneck-radar (público)
 
-**Resultado: NO_APTO_PORTAFOLIO**
+**Resultado: NO_APTO_PORTAFOLIO** (re-evaluación del 2026-12-08 sobre `b2a88eb`: 2 cabos sueltos, ver abajo)
+
+## Re-evaluación — 2026-12-08, rama `fix/gate9-rereview` (`b2a88eb` y la meta description sin commit)
+
+Los 9 cabos de la primera pasada están **cerrados**: el README se reescribió para el reclutador (problema, cómo funciona, stack con el porqué, 6 decisiones técnicas con sus rutas, quick start de 2 comandos, tests y alcance); el e2e pasó a `tests/e2e/leverage-map.test.ts`, con títulos de comportamiento; los comentarios son veraces; y no quedan referencias internas en `src/` ni en `tests/` (barrido `rg` del patrón de la skill más `§[0-9]`: 0 coincidencias). Sigue cumpliendo además lo que se agregó después: el campo de correo es veraz, se quitó la promesa de retención de 90 días, el limitador falla abierto con log (5 tests), y el hero dice lo que hace la herramienta en lugar de «AI».
+
+| # | Capa | Item | Estado actual | Acción requerida | Severidad |
+|---|---|---|---|---|---|
+| R-1 | 1 · Idioma | Superficie en inglés | `DESCRIPCION-PORTAFOLIO.md` se queda en el repo público (paso 8b de `add-to-portfolio`), pero tiene los títulos en español (`Resumen`, `Que hace`, `Como lo hace`, `Herramientas y frameworks`, `Evidencia`) y no sigue la plantilla de la skill. Además, cita como evidencia `SELLO DE APROBACION FINAL.md` y una URL de deployment protegida por el SSO de Vercel | Reescribirla en inglés con la plantilla de `add-to-portfolio` §4. Que solo enlace a la URL canónica y no cite artefactos de proceso. Puede hacerse en el paso 4 de `add-to-portfolio`, pero tiene que estar hecho antes de que el repo público se muestre como portafolio | bloqueante |
+| R-2 | 1 · Barrido objetivo | Mensajes de commit sin jerga interna | 6 de los 11 commits que todavía no están en `origin/main` dicen `gate9`, `GATE 9`, `re-seal` o `re-review`. Si se suben tal cual, quedan en el historial público de `main` | Integrar la rama con **squash merge** y un título y cuerpo en inglés sin jerga (por ejemplo «Harden the leverage-map demo: zod 4, honest copy, rate-limit logging, uptime monitoring»). Así no se reescribe ningún historial ya publicado. Es condición del merge que hace `vrc` | bloqueante |
+
+**Observación, no bloqueante:** el historial que ya está en `origin/main` (`chore: initial scaffold — GATE 3 closed`, `docs: emit final seal (#5)`, `docs: re-issue final seal…`) conserva jerga del proceso. Reescribir historial publicado es BLOCK (KB-ASESOR §1), y el paso 8b de `add-to-portfolio` acepta que el historial guarde el andamiaje de proceso mientras no haya secretos (el gate 2d se encarga de eso). Lo que se revisa aquí es el árbol público y los commits nuevos.
+
+**Siguiente:** con R-1 y R-2 resueltos, la condición pasa a `APTO_PORTAFOLIO`.
 
 ## Aplicabilidad
 

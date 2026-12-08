@@ -17,7 +17,7 @@ const sourceSerif = localFont({
 export const metadata: Metadata = {
   title: "Bottleneck Radar",
   description:
-    "Find out where AI would actually pay off in your business — in about five minutes, without a consultant call.",
+    "Find out where your week actually gets stuck and what to fix first — a one-page plan in about five minutes, without a consultant call.",
 };
 
 export default function RootLayout({
