@@ -1,5 +1,8 @@
+import { isEmailDeliveryEnabled } from "@/lib/email";
 import { BottleneckForm } from "./bottleneck-form";
 
+// The page is prerendered, so the email check runs on the server at build time:
+// configuring Resend later takes a redeploy to show the email field.
 export default function Home() {
   return (
     <main className="page-shell">
@@ -13,7 +16,7 @@ export default function Home() {
         </p>
       </header>
 
-      <BottleneckForm />
+      <BottleneckForm emailEnabled={isEmailDeliveryEnabled()} />
     </main>
   );
 }
