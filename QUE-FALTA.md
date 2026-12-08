@@ -29,7 +29,12 @@
 
 ## Active blockers
 
-None. Final seal conditions are currently satisfied.
+### GATE BLOQUEADO — 2026-12-08 — `reclutador-exigente`: NO_APTO_PORTAFOLIO
+
+- **Verdict:** `REVISION-RECLUTADOR.md`, 9 presentation gaps (recruiter README, internal references in a comment and in the e2e titles, the e2e file named `placeholder`, a T5 title promising contrast it does not measure, a stale "OpenRouter" comment). Logic, tests and security pass.
+- **Seal cascade (ordered by the developer through the Cuartel General 1 of the Portafolio Profesional macro):** `SELLO DE APROBACION PARCIAL.md` and `SELLO DE APROBACION FINAL.md` are **invalidated** by this verdict. Their physical deletion was refused to the agent by its permission settings on 2026-12-08 and is with the developer. Until then the files are on disk but **not in force**.
+- **Fixes applied (Frente de Bottleneck Radar 1, 2026-12-08, not yet committed):** README rewritten for recruiters; comments in `src/app/api/submit/route.ts:141` and `src/app/runs/[runId]/route.ts:7-9`; `tests/e2e/placeholder.test.ts` → `tests/e2e/leverage-map.test.ts` with behavioural titles.
+- **To lift it:** commit the fixes → `revision-final` → `reclutador-exigente` until `APTO_PORTAFOLIO` → local VFH signed by the developer → `vrc` (re-emits both seals).
 
 ### Backlog (non-blocking, justified)
 

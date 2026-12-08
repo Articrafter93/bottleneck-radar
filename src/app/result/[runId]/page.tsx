@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRun, getSignedPdfUrl } from "@/lib/db";
 
@@ -55,7 +56,7 @@ export default async function ResultPage({ params, searchParams }: Props) {
             margin: 0,
           }}
         >
-          One honest page on where AI moves the needle in your business.
+          One honest page on where your week gets stuck and what to fix first.
         </p>
       </div>
 
@@ -138,6 +139,14 @@ export default async function ResultPage({ params, searchParams }: Props) {
         {run?.cost_usd != null && (
           <span>Cost: ${Number(run.cost_usd).toFixed(4)}</span>
         )}
+        {/* Plain navigation back to the form, kept as quiet as the run line:
+            the result screen carries no call to action. */}
+        <Link
+          href="/"
+          style={{ color: "var(--color-muted)", textDecoration: "underline", marginLeft: "auto" }}
+        >
+          Start a new map
+        </Link>
       </div>
     </main>
   );

@@ -141,7 +141,7 @@ protocol. No secret values belong in source, logs, screenshots, or chat.
   chat. Supabase project, `runs` table, RLS deny policies, and private
   `leverage-maps` bucket exist. Resend is deferred until a verified sending
   domain exists.
-- The eight contract-level Playwright tests in `tests/e2e/placeholder.test.ts`
+- The eight contract-level Playwright tests in `tests/e2e/leverage-map.test.ts`
   are now executable contract tests (one per contract §6 row); they go green
   once the external integrations are configured with real env values.
 - Supabase project `bottleneck-radar` exists in `us-east-1` at

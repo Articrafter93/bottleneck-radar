@@ -10,7 +10,7 @@ import type { LeverageMap } from "@/lib/schema";
 
 registerFonts();
 
-// Design tokens from contract §2.3
+// Design tokens shared with the web UI (src/app/globals.css)
 const T = {
   bg: "#FAFAF7",
   text: "#111111",
@@ -139,7 +139,7 @@ export function LeverageMapDocument({ map, runId, modelId, date }: Props) {
         {/* Header */}
         <Text style={styles.title}>Bottleneck Radar</Text>
         <Text style={styles.subtitle}>
-          Where AI would actually move the needle · {date}
+          Where your week actually gets stuck · {date}
         </Text>
         <View style={styles.rule} />
 

@@ -1,14 +1,21 @@
 import { Resend } from "resend";
 
+// Email delivery is optional: without a Resend key the form must not offer a
+// copy by email, or a visitor would wait for a message that never arrives.
+// Server-only: the key itself never reaches the browser, only this boolean.
+export function isEmailDeliveryEnabled(): boolean {
+  return Boolean(process.env.RESEND_API_KEY?.trim());
+}
+
 export async function sendLeverageMapEmail(
   to: string,
   signedPdfUrl: string,
   runId: string
 ): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (!apiKey) {
+  if (!isEmailDeliveryEnabled()) {
     return;
   }
+  const apiKey = process.env.RESEND_API_KEY!.trim();
 
   const resend = new Resend(apiKey);
   const from = process.env.RESEND_FROM_EMAIL ?? "noreply@example.com";

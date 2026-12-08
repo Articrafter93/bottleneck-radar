@@ -21,8 +21,8 @@ create table if not exists runs (
   error_message    text
 );
 
--- 90-day retention policy: rows older than 90 days are deleted automatically
--- (implement via pg_cron or Supabase scheduled function in production)
+-- Retention: no automatic deletion job is configured in this demo. The table
+-- comment below was corrected by 0003_honest_table_comment.sql.
 comment on table runs is
   'Audit log for every Bottleneck Radar submission. Rows deleted after 90 days per privacy policy.';
 

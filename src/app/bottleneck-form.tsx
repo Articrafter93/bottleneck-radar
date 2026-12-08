@@ -34,7 +34,7 @@ interface SubmitResponse {
   details?: unknown;
 }
 
-export function BottleneckForm() {
+export function BottleneckForm({ emailEnabled }: { emailEnabled: boolean }) {
   const router = useRouter();
   const [teamSize, setTeamSize] = useState("25");
   const [toolsInUse, setToolsInUse] = useState("");
@@ -77,7 +77,7 @@ export function BottleneckForm() {
       toolsInUse: toolsInUse.trim(),
       slowTasks: slowTasks.map((task) => task.trim()).filter(Boolean),
       recentFriction: recentFriction.trim() || undefined,
-      email: email.trim(),
+      email: emailEnabled ? email.trim() : "",
       turnstileToken: turnstileToken || "test-local-token",
     };
 
@@ -175,21 +175,25 @@ export function BottleneckForm() {
           />
         </label>
 
-        <label className="field-label">
-          Email for a copy
-          <input
-            className="text-input"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="optional"
-          />
-        </label>
+        {emailEnabled && (
+          <label className="field-label">
+            Email for a copy
+            <input
+              className="text-input"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="optional"
+            />
+          </label>
+        )}
       </div>
 
       <p className="privacy-note">
-        No account is created. Your input is stored for auditability and deleted
-        after 90 days. Email is used only to send the PDF copy.
+        No account is created. Your answers and the generated PDF are kept in a
+        private store so each run can be audited, so please do not enter
+        confidential details.
+        {emailEnabled && " Email is used only to send the PDF copy."}
       </p>
 
       {siteKey && <div id="turnstile-widget" className="turnstile-box" />}

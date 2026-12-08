@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 import { createElement } from "react";
 import type { ReactElement } from "react";
+import { z } from "zod";
 import { FormInputSchema } from "@/lib/schema";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { checkRateLimit, type RateLimitResult } from "@/lib/ratelimit";
@@ -114,7 +115,7 @@ async function handleSubmit(req: NextRequest) {
   const parsed = FormInputSchema.safeParse(rawBody);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Invalid form data", details: parsed.error.flatten() },
+      { error: "Invalid form data", details: z.flattenError(parsed.error) },
       { status: 422 }
     );
   }
@@ -138,7 +139,7 @@ async function handleSubmit(req: NextRequest) {
   logger.info("Run started", runId, { ip: ip.substring(0, 8) + "..." });
   await recordRunUpdate(runId, { status: "processing" });
 
-  // --- 6. Generate leverage map via OpenRouter ---
+  // --- 6. Generate leverage map via Groq (strict structured output) ---
   let aiResult;
   try {
     aiResult = await generateLeverageMap(input);
